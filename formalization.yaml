@@ -8,11 +8,11 @@ project:
     random Cayley graphs by Campos, Dahia and Marciano: for a prime n and
     (log n)^(-1/80) ≤ p ≤ 1/2, the Cayley sum graph of a p-random subset of Z/nZ has
     independence number (2 + o(1)) log_(1/(1 - p)) n with high probability, uniformly in p and
-    with an explicit bound on how large n must be. For p = 1/2 this gives the theorem of Green and Morris: the Cayley sum graph of a uniformly
-    random subset of Z/nZ has clique number and independence number (2 + o(1)) log_2 n with
-    high probability, so for large primes n some Cayley sum graph on Z/nZ has clique number and
-    independence number at most (2 + o(1)) log_2 n. The formalization also proves Proposition
-    8.6 with the exponent (2 + o(1))m/k.
+    with an explicit bound on how large n must be. For p = 1/2 this gives the theorem of Green
+    and Morris: the Cayley sum graph of a uniformly random subset of Z/nZ has clique number and
+    independence number (2 + o(1)) log_2 n with high probability, so for large primes n some
+    Cayley sum graph on Z/nZ has clique number and independence number at most
+    (2 + o(1)) log_2 n.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -34,28 +34,22 @@ sources:
     location: "https://arxiv.org/abs/2406.09361v3"
     relationship: "formalizes"
     note: >-
-      The version used is version 3 of the arXiv preprint, read from its LaTeX source, which
-      is kept in paper/. The statements are numbered as in the compiled preprint. The
-      formalization proves Theorem 1.1 from Theorems 8.1 and 9.1, Proposition 8.3, Sections
-      8.1 to 8.3, Proposition 8.6 and Appendix B. It replaces Freiman's lemma via few
-      translates and the supersaturation result (Sections 3 to 7) by the sources listed below,
-      and differs in the places listed under fidelity.
+      The version used is version 3 of the arXiv preprint, and the statements are numbered as in
+      it. The formalization proves Theorem 1.1, the main result. The proof of the upper bound
+      replaces the supersaturation argument of the paper by the two sources below.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "A sharp weak Freiman lemma via few translates"
     authors:
       - "ChatGPT 5.5"
-    id: "sharp-weak-freiman-via-few-translates.tex"
     type: "other"
-    location: "sharp-weak-freiman-via-few-translates.tex"
     relationship: "formalizes"
     note: >-
-      A LaTeX note in the repository, written by ChatGPT 5.5. Its main theorem: a finite set
-      A ⊆ R^d of affine dimension at least r ≥ 1 has a subset T with |T| ≤ r + 1 and
-      |A + T| ≥ (r + 2)|A|/2. It replaces Theorem 3.1 of the source in the proof of the upper
-      bound.
+      An unpublished LaTeX note written by ChatGPT 5.5. The proof of the upper bound uses its
+      main theorem, formalized in FewTranslates/, in place of Freiman's lemma via few translates
+      of the main source.
     license: "unknown"
-    author_endorsement: "not-contacted"
+    author_endorsement: "n/a"
   - title: "A remark on the independence number of sparse random Cayley sum graphs"
     authors:
       - "Rajko Nenadov"
@@ -64,9 +58,8 @@ sources:
     location: "https://arxiv.org/abs/2503.02100v1"
     relationship: "formalizes"
     note: >-
-      Its deterministic fingerprint lemma, built from Freiman's lemma via few translates and
-      robust Freiman dimension, replaces Theorem 2.1 of the source and the supersaturation
-      result behind it.
+      The proof of the upper bound uses its deterministic fingerprint lemma in place of the
+      supersaturation argument of the main source.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "Counting sets with small sumset and applications"
@@ -78,12 +71,9 @@ sources:
     location: "https://arxiv.org/abs/1305.3079"
     relationship: "formalizes"
     note: >-
-      Combinatorica 36 (2016), 129–159. Its theorem that the clique number of the Cayley sum
+      Combinatorica 36 (2016), 129-159. Its theorem that the clique number of the Cayley sum
       graph of a uniformly random subset of Z/nZ is (2 + o(1)) log_2 n with high probability,
-      the sharp form of Green's bound 160 log_2 n, and its Ramsey corollary are deduced from
-      Theorem 1.1 of the main source at p = 1/2. Appendix B of the main source optimizes the
-      parameters of the proof of its Proposition 5.1, and Lemmas B.4 and B.7 are its Lemmas
-      5.4 and 5.5.
+      and its Ramsey corollary, are deduced from Theorem 1.1 of the main source at p = 1/2.
     license: "unknown"
     author_endorsement: "not-contacted"
 
@@ -91,36 +81,32 @@ related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      The statements use finite sets, ZMod n, SimpleGraph.fromRel, indepNum and cliqueNum, the
-      random set setBer(Set.univ, p) on Set (ZMod n), and real logarithms, exponentials and
-      powers. The proofs use measures of finite unions, determinants and matrix inverses,
-      affine spans, the extended distance of a simple graph, walks and explicit comparisons of
-      logarithms and powers. Mathlib has none of the results of the paper.
+      The statements use ZMod n, SimpleGraph.fromRel, indepNum and cliqueNum, the random set
+      setBer(Set.univ, p) on Set (ZMod n), and real logarithms and exponentials. The proofs use
+      Mathlib throughout. Mathlib has none of the results of the paper.
   - id: "https://github.com/gdahia/CountingSetsWithSmallSumset"
     relationship: "builds-on"
     note: >-
       A Lake dependency, the formalization of Green, Counting sets with small sumset, and the
-      clique number of random Cayley graphs. It provides the restricted sumset, Cayley sum
-      graphs, the unfolding of subsets of Z/nZ and Green's count of sets with small restricted
-      sumset (Proposition 23 of Green, Proposition 8.5 of the source).
+      clique number of random Cayley graphs. The library uses its restricted sumsets, Cayley sum
+      graphs, unfolding of subsets of Z/nZ and count of sets with small restricted sumset.
   - id: "https://github.com/gdahia/ChangFreimanRuzsa"
     relationship: "builds-on"
     note: >-
-      A Lake dependency. It provides Chang's theorem in Z/nZ, with a 2-proper progression of
-      dimension at most the Freiman dimension (Corollary 8.4 of the source).
+      A Lake dependency. The library uses its form of Chang's theorem in Z/nZ, with a proper
+      progression of dimension at most the Freiman dimension.
   - id: "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
     relationship: "builds-on"
     note: >-
-      A Lake dependency. It provides Freiman dimension, Freiman models in Q^d and Freiman's
-      lemma.
+      A Lake dependency. The library uses its Freiman dimension, Freiman models in Q^d and
+      Freiman's lemma.
 
 status:
   scope: >-
-    Theorem 1.1 for (log n)^(-1/80) ≤ p ≤ 1/2, from Theorems 8.1 and 9.1, with explicit
-    bounds on n; the theorem of Green and Morris and its Ramsey corollary; Proposition 8.6
-    with Appendix B. Challenge.lean states Theorem 1.1, the theorem of Green and Morris and its
-    Ramsey corollary. The sorry counts refer to the library and Solution.lean; Challenge.lean
-    has one placeholder for each of its three statements.
+    Theorem 1.1 for (log n)^(-1/80) ≤ p ≤ 1/2 with an explicit bound on n, the theorem of Green
+    and Morris with an explicit bound on n, and its Ramsey corollary. Challenge.lean states these
+    three results. The sorry counts refer to the library and Solution.lean; Challenge.lean has one
+    placeholder for each of its three statements.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -131,105 +117,67 @@ automation:
       models: ["Claude Opus 5.5", "Claude Sonnet 5.5"]
       framework: "Claude Code"
       tool_setup: >-
-        Lean 4, Mathlib, shell, the arXiv source of the paper, the LaTeX note on the sharp weak
+        Lean 4, Mathlib, a shell, the arXiv source of the paper, the LaTeX note on the sharp weak
         Freiman lemma via few translates and the LaTeX source of Nenadov's note. The main agent
-        wrote the statements and delegated proofs of separate files to subagents.
+        wrote the statements and ran subagents in parallel on separate files.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        First, one instruction to prepare the repository as a Palomar submission, to import
-        the formalizations of Chang's theorem, Freiman's lemma and Green's paper as
-        dependencies, and to formalize Appendix B. During that work, Gabriel Dahia suggested
-        replacing the isoperimetric inequality of Wang and Wang by a simpler argument, and
-        chose a direct count. Second, one instruction to formalize the main result using the
-        public repositories for Chang's theorem and Green's results, the sharp weak Freiman
-        lemma via few translates of the LaTeX note instead of the paper's version, the
-        stronger form of Proposition 8.6, and Nenadov's fingerprint argument, and to deduce
-        the sharp Ramsey bound of Green and Morris. During that work, Gabriel Dahia asked to
-        use Lake's artifact cache, to restrict Theorem 1.1 to p ≤ 1/2, and to replace the
-        asymptotic statements by explicit bounds on n.
+        Four instructions in turn. The first asked the agent to prepare the repository as a
+        Palomar submission, to import the formalizations of Chang's theorem, Freiman's lemma and
+        Green's paper as dependencies, and to formalize Appendix B; during that work Gabriel Dahia
+        suggested replacing the isoperimetric inequality of Wang and Wang by a simpler argument
+        and chose a direct count. The second asked the agent to formalize the main result with
+        the public repositories for Chang's theorem and Green's results, the sharp weak Freiman
+        lemma via few translates of the LaTeX note, the stronger form of Proposition 8.6 and
+        Nenadov's fingerprint argument, and to deduce the sharp Ramsey bound of Green and Morris;
+        Gabriel Dahia then asked to use Lake's artifact cache, to restrict Theorem 1.1 to
+        p ≤ 1/2 and to replace the asymptotic statements by explicit bounds on n. The third asked
+        the agent to make the project adhere to the maintainer's Lean project and Palomar
+        submission standards; the maintainer chose to keep the definition cayleySumGraph' in
+        Challenge.lean and to state Theorem 1.1, the theorem of Green and Morris and its Ramsey
+        corollary as the main results, and asked to state the bounds on n of these results as
+        hypotheses n₀ ≤ n with a definition n₀ for each bound, in Challenge.lean as well, and to
+        name the hypotheses hn and hnprime. The fourth asked the agent to take the primality of n
+        in Theorem 1.1 as a hypothesis instead of a Fact instance, to make the changes it had
+        skipped as low value, and to keep public only the lemmas that need to be.
   spend_usd: "not tracked"
   notes: >-
-    Claude Code, directed by Gabriel Dahia, wrote the library, Challenge.lean, Solution.lean,
-    the README and this file. Every proof is checked by Lean.
+    Claude Code, directed by Gabriel Dahia, wrote the library, Challenge.lean, Solution.lean, the
+    README and this file. In the review against the maintainer's standards, the agent moved the
+    main results to ZMod.lean, named after the group they are stated in, moved Proposition 8.6
+    into the directory of the upper bound, and ran subagents in parallel on separate files, in
+    the order of the imports, to restyle the library proofs, statements and docstrings. It then
+    reduced the README and this file to the main results of the paper. After the maintainer asked
+    for named bounds on n, the agent added the definitions n₀, GreenMorris.n₀ and Ramsey.n₀ to
+    the library and their primed copies to Challenge.lean and Solution.lean. In a second review,
+    the agent moved general lemmas on real powers, on exp(exp(10^4/ε)) and on small subsets of a
+    finite set to Analysis/Rpow.lean, Analysis/ExpExp.lean and Finset/Powerset.lean, split the
+    general parts of the lower bound into files of their own, and merged repeated arguments of
+    the upper bound into shared lemmas. In the last round, it replaced the Fact instance in
+    Theorem 1.1 by the hypothesis hnprime, in the library and in Challenge.lean, rewrote the
+    simplex argument with Mathlib's affine bases, and made private the lemmas used only in their
+    own file. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
-    Theorem 1.1. The paper assumes p ≥ (log n)^(-1/80). The Lean statement also assumes
-    p ≤ 1/2, the assumption of the paper's lower bound, Theorem 9.1. Some upper bound on p is
-    needed: for p = 1 the Cayley sum graph is complete, so its independence number is 1, while
-    log_(1/(1 - p)) n = 0. The term o(1), "with high probability" and "n large" are made
-    explicit: with ε' = min(ε, 1), η' = min(η, 1) and E = exp(exp(10^4/ε')), for every prime
-    n ≥ exp(2E/η') and every p with (log n)^(-1/80) ≤ p ≤ 1/2, the independence number lies in
+    Theorem 1.1. The paper assumes p ≥ (log n)^(-1/80) and asserts the conclusion for n large
+    enough. The Lean statement also assumes p ≤ 1/2, the assumption of the paper's lower bound,
+    Theorem 9.1. Some upper bound on p is needed: for p = 1 the Cayley sum graph is complete, so
+    its independence number is 1, while log_(1/(1 - p)) n = 0. The term o(1), "with high
+    probability" and "n large" are made explicit: with ε' = min(ε, 1), η' = min(η, 1) and
+    E = exp(exp(10^4/ε')), for every prime n ≥ n₀ ε η = exp(2E/η') and every p with
+    (log n)^(-1/80) ≤ p ≤ 1/2, the independence number lies in
     [(2 - ε) log_(1/(1 - p)) n, (2 + ε) log_(1/(1 - p)) n] with probability at least 1 - η.
-    Theorem 8.1 holds for n ≥ exp(E/η'), and Theorem 9.1 for n ≥ exp(10^4/(ε'^2 η')) and
-    (log n)^(-1) ≤ p ≤ 1/2. The constants are not optimized.
 
-    Green and Morris. Their theorem is deduced from Theorem 1.1 at p = 1/2 through the
-    invariance of the uniform random set under complements, which exchanges clique number and
-    independence number. The Lean statement bounds both numbers at once, between
-    (2 - ε) log_2 n and (2 + ε) log_2 n with probability at least 1 - η, for all primes
-    n ≥ exp(4E/η'). The Ramsey corollary asserts, for every prime n ≥ exp(3E), the existence of
+    Green and Morris. They state the theorem for the clique number, asymptotically. The Lean
+    statement bounds the clique number and the independence number at once, between
+    (2 - ε) log_2 n and (2 + ε) log_2 n with probability at least 1 - η, for every prime
+    n ≥ GreenMorris.n₀ ε η = exp(4E/η'). The Ramsey corollary asserts, for every prime
+    n ≥ Ramsey.n₀ ε = exp(3E), the existence of
     A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n.
-
-    Freiman's lemma via few translates. The upper bound uses the sharp weak version of the
-    LaTeX note: |T| ≤ r + 1 and |A + T| ≥ (r + 2)|A|/2 for A ⊆ R^r of affine dimension r. The
-    proof follows the note's maximal-volume simplex argument. The generic projection of the
-    note is replaced by Freiman models: a set of Freiman dimension r is Freiman isomorphic to a
-    subset of Q^r of affine dimension r. A greedy choice of translates then gives, for d at
-    most the Freiman dimension, T with |T| ≤ d + 1 and (d + 1)|X| ≤ 2|X + T|.
-
-    Fingerprints. The paper deduces Theorem 2.1 from its supersaturation result. The Lean proof
-    uses Nenadov's deterministic argument: a set X' with ε-robust Freiman dimension d contains
-    F with |F| ≤ ℓ(d + 1) + |X'|/(ℓε) + 1 and (1 - 2ε)(d + 1)|X'| ≤ 2|F + F|. Robustness is
-    absolute, as in Proposition 8.3: every Y ⊆ X with |Y| ≥ (1 - ε)|X| has Freiman dimension at
-    least d. The union bound runs over subsets of proper progressions, counted by their
-    origin, steps and lengths.
-
-    Parameters. The upper bound takes k = ⌊(2 + ε)L⌋ + 1 and splits the k-sets X by
-    m = |X ∔ X| into m ≤ k^(41/40), k^(41/40) < m < εk^2/40 and m ≥ εk^2/40. The first range
-    uses robustness ε = k^(-1/20), Chang's theorem with σ = 4k^(1/40) and ℓ = ⌈k^(1/2)⌉; the
-    second uses Proposition 8.5 with the dimension bound (2 + 2δ)m/k for the unfolding, from
-    Lemmas 21 and 22 of Green; the third uses Proposition 8.6. Each range contributes at most
-    1/k.
-
-    Proposition 8.6. The paper bounds the subfamily X_3^(m) of X_3 for sufficiently small
-    δ. The Lean statement bounds the number of all sets X ⊆ Z/nZ with |X| = k and
-    |X ∔ X| = m, for every δ > 0. The term o(1) is made explicit: for every ε > 0 the bound
-    n^((2 + δ + ε)m/k) holds for every k above an explicit bound depending on δ, η and ε,
-    uniformly in the prime n and in m. The proof
-    gives n^((2 + ε)m/k), which is also stated. The count of sets by a maximal M-dissociated
-    subset D is (n + 1)^d ((2d + 3)^M + 1)^k, where the paper uses (4d + 4)^M choices for
-    each element of X \ D.
-
-    Lemma B.2 is proved with the bound (2 + ε)m/k for every ε > 0, for every n with
-    M = ⌊log n / (log log n)^4⌋, every δ > 0 and every k above an explicit bound depending on
-    δ, η and ε. Proposition B.6 holds for d at least an explicit polynomial in C and 1/γ. The paper uses |X + X| ≤ m; here
-    |X + X| ≤ m + k, since X + X is the union of X ∔ X and the doubles 2x. The parts of the
-    partition have radius 3R around their centers for R = ⌊k^(1/2 + θ/2)⌋ with
-    θ = min(η, 1)/4, where the paper takes Δ = k^(1/2) log k. A deterministic form,
-    half_sub_mul_card_mul_le_card_add, assumes the isoperimetric inequality as a hypothesis.
-
-    Graph. The paper joins a and b when a - b = ±x_i ± x_j. The Lean graph translateGraph X D
-    on X joins distinct a and b when a + x = b + y for some x, y ∈ D, the edges the proof
-    uses. Observation B.3 bounds the total absolute coefficient by twice the length of a walk.
-
-    Lemma B.4 is stated with centers: a set Z of at most (|V|/(R + 1))^2 vertices and a map c
-    with dist(c(v), v) ≤ 3R, such that adjacent vertices outside Z have the same center. The
-    parts are the fibers of c outside Z.
-
-    Observation B.5. The paper shows that φ_i is a Freiman isomorphism. The Lean statement is
-    the consequence the proof uses: if 2L + 2 ≤ M, the points of a part P are y plus
-    combinations of D of total absolute coefficient at most L, and φ records the
-    coefficients, then |φ(P) + {e_1, ..., e_d}| ≤ |P + D|.
-
-    Proposition B.6 is proved by a direct count instead of the isoperimetric inequality of
-    Wang and Wang. The library also states the explicit inequality
-    d|S| ≤ 2|S + {e_i}| + 4|S|^2/t + 4d|S|^4/t^4 + |S|√(3|S|t) for t ≥ 16.
-
-    Lemma B.7 assumes d ≥ 1. The library also proves the bound (2d + 1)^M for every d.
 
 review:
   status: "unchecked"
@@ -243,99 +191,19 @@ alignment:
       lean: "IndepNumSparserRandomCayleyGraphs.le_setBernoulli_real_indepNum_mem_Icc'"
       module: "IndepNumSparserRandomCayleyGraphsPalomar.Challenge"
       status: "proved"
-      note: "For (log n)^(-1/80) ≤ p ≤ 1/2 and primes n ≥ exp(2E/min(η, 1))."
+      note: >-
+        For (log n)^(-1/80) ≤ p ≤ 1/2 and primes
+        n ≥ n₀' ε η = exp(2 exp(exp(10^4/min(ε, 1)))/min(η, 1)).
     - source: "Green and Morris, clique number of random Cayley sum graphs"
       lean: "IndepNumSparserRandomCayleyGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'"
       module: "IndepNumSparserRandomCayleyGraphsPalomar.Challenge"
       status: "proved"
-      note: "Both numbers in [(2 - ε) log_2 n, (2 + ε) log_2 n] for n ≥ exp(4E/min(η, 1))."
+      note: "Both numbers in [(2 - ε) log_2 n, (2 + ε) log_2 n] for n ≥ GreenMorris.n₀' ε η."
     - source: "Green and Morris, Ramsey corollary"
       lean: "IndepNumSparserRandomCayleyGraphs.exists_cliqueNum_le_and_indepNum_le'"
       module: "IndepNumSparserRandomCayleyGraphsPalomar.Challenge"
       status: "proved"
-      note: "Some A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n, for n ≥ exp(3E)."
-    - source: "Proposition 8.6"
-      lean: "IndepNumSparserRandomCayleyGraphs.card_filter_le_rpow_two_add_add"
-      module: "IndepNumSparserRandomCayleyGraphs.ZMod"
-      status: "proved"
-      note: "For every δ, η, ε > 0, with exponent (2 + δ + ε)m/k for k above an explicit bound."
-    - source: "Proposition 8.6, stronger exponent"
-      lean: "IndepNumSparserRandomCayleyGraphs.card_filter_le_rpow_two_add"
-      module: "IndepNumSparserRandomCayleyGraphs.ZMod"
-      status: "proved"
-      note: "With exponent (2 + ε)m/k for k above an explicit bound."
-    - source: "Theorem 8.1"
-      lean: "IndepNumSparserRandomCayleyGraphs.setBernoulli_real_lt_indepNum_le"
-      module: "IndepNumSparserRandomCayleyGraphs.UpperBound.ZMod"
-      status: "proved"
-      note: "For (log n)^(-1/80) ≤ p ≤ 1/2 and primes n ≥ exp(E/min(η, 1))."
-    - source: "Theorem 9.1"
-      lean: "IndepNumSparserRandomCayleyGraphs.setBernoulli_real_indepNum_lt_mul_logb_le_of_rpow_neg_le"
-      module: "IndepNumSparserRandomCayleyGraphs.LowerBound.ZMod"
-      status: "proved"
-      note: "For n^(-min(ε, 1)/40) ≤ p ≤ 1/2 and n ≥ exp(10^4/(min(ε, 1)^2 min(η, 1)))."
-    - source: "Theorem 9.1, for p ≥ (log n)^(-1)"
-      lean: "IndepNumSparserRandomCayleyGraphs.setBernoulli_real_indepNum_lt_mul_logb_le"
-      module: "IndepNumSparserRandomCayleyGraphs.LowerBound.ZMod"
-      status: "proved"
-      note: "For (log n)^(-1) ≤ p ≤ 1/2 and n ≥ exp(10^4/(min(ε, 1)^2 min(η, 1)))."
-    - source: "Sharp weak Freiman lemma via few translates"
-      lean: "IndepNumSparserRandomCayleyGraphs.exists_subset_card_le_and_add_two_mul_card_le_two_mul_card_add"
-      module: "IndepNumSparserRandomCayleyGraphs.FewTranslates.Simplex"
-      status: "proved"
-      note: "For B ⊆ R^r of affine dimension r."
-    - source: "Proposition 8.3"
-      lean: "IndepNumSparserRandomCayleyGraphs.exists_subset_hasRobustFreimanDim"
-      module: "IndepNumSparserRandomCayleyGraphs.Fingerprint.Robust"
-      status: "proved"
-      note: "With |X'| ≥ (1 - ε dim_F(X))|X|."
-    - source: "Nenadov, fingerprint lemma"
-      lean: "IndepNumSparserRandomCayleyGraphs.exists_subset_card_le_and_mul_card_le_two_mul_card_add_self"
-      module: "IndepNumSparserRandomCayleyGraphs.Fingerprint.Basic"
-      status: "proved"
-    - source: "Proposition 8.5"
-      lean: "IndepNumSparserRandomCayleyGraphs.card_restrictedSumsetCardSets_zmod_le_rpow"
-      module: "IndepNumSparserRandomCayleyGraphs.UpperBound.MiddleDoubling"
-      status: "proved"
-      note: "With the bound n^(1 + (2 + 2δ)m/k) k^(4k) for m ≤ δk^2/10."
-    - source: "Definition B.1"
-      lean: "IndepNumSparserRandomCayleyGraphs.IsMDissociated"
-      module: "IndepNumSparserRandomCayleyGraphs.Dissociation.Basic"
-      status: "proved"
-      note: "For a finite subset of an additive commutative group."
-    - source: "Lemma B.2"
-      lean: "IndepNumSparserRandomCayleyGraphs.card_le_of_isMDissociated"
-      module: "IndepNumSparserRandomCayleyGraphs.Dissociation.ZMod"
-      status: "proved"
-      note: "With the bound (2 + ε)m/k."
-    - source: "Lemma B.2, deterministic form"
-      lean: "IndepNumSparserRandomCayleyGraphs.half_sub_mul_card_mul_le_card_add"
-      module: "IndepNumSparserRandomCayleyGraphs.Dissociation.Dimension"
-      status: "proved"
-      note: "In an additive commutative group, assuming the isoperimetric inequality."
-    - source: "Observation B.3"
-      lean: "IndepNumSparserRandomCayleyGraphs.exists_sum_abs_le_of_walk"
-      module: "IndepNumSparserRandomCayleyGraphs.Dissociation.Basic"
-      status: "proved"
-    - source: "Lemma B.4"
-      lean: "IndepNumSparserRandomCayleyGraphs.exists_card_mul_sq_le_and_center_eq_of_adj"
-      module: "IndepNumSparserRandomCayleyGraphs.SimpleGraph.Partition"
-      status: "proved"
-      note: "Stated with centers, for every finite graph."
-    - source: "Observation B.5"
-      lean: "IndepNumSparserRandomCayleyGraphs.card_image_add_unitVectors_le"
-      module: "IndepNumSparserRandomCayleyGraphs.Dissociation.Basic"
-      status: "proved"
-      note: "As a bound on sumsets."
-    - source: "Proposition B.6"
-      lean: "IndepNumSparserRandomCayleyGraphs.half_sub_mul_card_le_card_add_unitVectors"
-      module: "IndepNumSparserRandomCayleyGraphs.Isoperimetry.Inequality"
-      status: "proved"
-    - source: "Lemma B.7"
-      lean: "IndepNumSparserRandomCayleyGraphs.card_l1Ball_le_four_mul_pow"
-      module: "IndepNumSparserRandomCayleyGraphs.Grid.L1Ball"
-      status: "proved"
-      note: "For d ≥ 1."
+      note: "Some A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n, for n ≥ Ramsey.n₀' ε."
 
 acknowledgements: >-
   Lean 4 and Mathlib; the Palomar registry template.

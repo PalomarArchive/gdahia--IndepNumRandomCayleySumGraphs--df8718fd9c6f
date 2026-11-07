@@ -8,6 +8,7 @@ module
 public import CountingSetsWithSmallSumset.RestrictedSumset
 public import IndepNumSparserRandomCayleyGraphs.GAP.Count
 public import Mathlib.Basic.Real.Basic
+import IndepNumSparserRandomCayleyGraphs.Finset.Powerset
 
 /-!
 # The number of fingerprints
@@ -15,7 +16,7 @@ public import Mathlib.Basic.Real.Basic
 The union bound for sets with small restricted sumset runs over fingerprints: subsets `F` of the
 points of a proper progression of dimension at most `d` with at most `s` points, with at most `f`
 elements and a restricted sumset of size at least `c * (d + 1)`. There are at most
-`#G ^ (d + 1) * (s + 1) ^ d * (s + 1) ^ f` of them.
+`Fintype.card G ^ (d + 1) * (s + 1) ^ d * (s + 1) ^ f` of them.
 
 ## Main definitions
 
@@ -23,38 +24,15 @@ elements and a restricted sumset of size at least `c * (d + 1)`. There are at mo
 
 ## Main statements
 
-* `card_fingerprints_le`: the count of the fingerprints.
+* `card_fingerprints_le`: at most `Fintype.card G ^ (d + 1) * (s + 1) ^ d * (s + 1) ^ f` sets are
+  fingerprints.
 -/
 
-@[expose] public section
+public section
 
 open Finset CountingSetsWithSmallSumset
 
 namespace IndepNumSparserRandomCayleyGraphs
-
-/-- A set with `N` elements has at most `(N + 1) ^ f` subsets with at most `f` elements. -/
-lemma card_powerset_filter_card_le_le {α : Type*} (P : Finset α) (f : ℕ) :
-    #{F ∈ P.powerset | #F ≤ f} ≤ (#P + 1) ^ f := by
-  classical
-  induction f with
-  | zero => simpa using Finset.card_le_one.2 (by simp_all)
-  | succ f ih =>
-    calc #{F ∈ P.powerset | #F ≤ f + 1}
-        ≤ #((insertNone P ×ˢ {F ∈ P.powerset | #F ≤ f}).image
-            fun p : Option α × Finset α ↦ p.1.elim p.2 fun a ↦ insert a p.2) := by
-          refine Finset.card_le_card fun F hF ↦ ?_
-          simp only [mem_filter, mem_powerset] at hF
-          obtain ⟨hFP, hcard⟩ := hF
-          simp only [mem_image, mem_product, mem_insertNone, mem_filter, mem_powerset]
-          rcases F.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-          · exact ⟨(none, ∅), by simp⟩
-          · refine ⟨(some a, F.erase a), ⟨by simpa using hFP ha, ?_, ?_⟩, by simp [ha]⟩
-            · exact (erase_subset _ _).trans hFP
-            · grind [card_erase_of_mem ha]
-      _ ≤ #(insertNone P ×ˢ {F ∈ P.powerset | #F ≤ f}) := card_image_le
-      _ ≤ (#P + 1) ^ (f + 1) := by
-        grw [card_product, card_insertNone, ih]
-        grind
 
 variable (G : Type*) [Fintype G] [DecidableEq G] [AddCommMonoid G]
 
@@ -67,6 +45,9 @@ noncomputable def fingerprints (d s f : ℕ) (c : ℝ) : Finset (Finset G) :=
 
 variable {G}
 
+/-- `F` is a fingerprint if it lies in the points of a proper progression of dimension at most `d`
+with at most `s` points, has at most `f` elements and has a restricted sumset of size at least
+`c * (d + 1)`. -/
 lemma mem_fingerprints {d s f : ℕ} {c : ℝ} {F : Finset G} :
     F ∈ fingerprints G d s f c ↔ (∃ P ∈ properGAPPointSets G d s, F ⊆ P) ∧ #F ≤ f ∧
       c * (d + 1) ≤ #(restrictedSumset F) := by
@@ -74,18 +55,16 @@ lemma mem_fingerprints {d s f : ℕ} {c : ℝ} {F : Finset G} :
   grind
 
 variable (G) in
-/-- At most `#G ^ (d + 1) * (s + 1) ^ d * (s + 1) ^ f` sets are fingerprints. -/
-theorem card_fingerprints_le (d s f : ℕ) (c : ℝ) :
+/-- At most `Fintype.card G ^ (d + 1) * (s + 1) ^ d * (s + 1) ^ f` sets are fingerprints. -/
+lemma card_fingerprints_le (d s f : ℕ) (c : ℝ) :
     #(fingerprints G d s f c) ≤ Fintype.card G ^ (d + 1) * (s + 1) ^ d * (s + 1) ^ f := by
-  grw [fingerprints, card_biUnion_le]
-  calc _ ≤ ∑ _P ∈ properGAPPointSets G d s, (s + 1) ^ f := ?_
-    _ ≤ _ := by
-      grw [sum_const, smul_eq_mul, card_properGAPPointSets_le]
-  refine sum_le_sum fun P hP ↦ ?_
+  grw [fingerprints, card_biUnion_le, sum_le_card_nsmul _ _ ((s + 1) ^ f), smul_eq_mul,
+    card_properGAPPointSets_le]
+  intro P hP
   obtain ⟨Q, -, -, hs, rfl⟩ := mem_properGAPPointSets.1 hP
-  refine (card_le_card fun F hF ↦ ?_).trans
-    ((card_powerset_filter_card_le_le Q.toFinset f).trans (by gcongr))
-  simp only [mem_filter] at hF ⊢
+  grw [← hs, ← card_filter_powerset_card_le_le]
+  apply card_le_card
+  intro F
   grind
 
 end IndepNumSparserRandomCayleyGraphs

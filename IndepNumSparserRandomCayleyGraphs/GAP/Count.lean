@@ -6,14 +6,15 @@ Authors: Gabriel Dahia
 module
 
 public import ChangFreimanRuzsa.GAP.Basic
+import ChangFreimanRuzsa.GAP.Relations
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # The number of proper progressions
 
 In a finite abelian group `G`, the point sets of the proper progressions of dimension at most `d`
-with at most `s` points number at most `#G ^ (d + 1) * (s + 1) ^ d`: such a progression is
-determined by its origin, at most `d` steps and their bounds, and each bound is less than `s`
+with at most `s` points number at most `Fintype.card G ^ (d + 1) * (s + 1) ^ d`: such a progression
+is determined by its origin, at most `d` steps and their bounds, and each bound is less than `s`
 because the progression is proper.
 
 ## Main definitions
@@ -23,45 +24,41 @@ because the progression is proper.
 
 ## Main statements
 
-* `ChangFreimanRuzsa.GAP.Proper.of_nsmul`: a progression `P` is proper if `t • P` is, for
-  `t ≥ 1`.
+* `ChangFreimanRuzsa.GAP.Proper.of_nsmul`: a progression `P` is proper if `t • P` is, for `t ≥ 1`.
 * `card_properGAPPointSets_le`: the count of the point sets.
 -/
 
-@[expose] public section
+public section
 
 open Finset ChangFreimanRuzsa
 
 namespace ChangFreimanRuzsa.GAP
 
-variable {G : Type*} [AddCommMonoid G]
-
 /-- A progression `P` is proper if `t • P` is proper for some `t ≥ 1`. -/
-lemma Proper.of_nsmul {P : GAP G} {t : ℕ} (ht : 1 ≤ t) (h : (t • P).Proper) : P.Proper := by
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' ht
-  rw [succ_nsmul] at h
-  intro c hc c' hc' he
-  refine h (le_add_left (Set.mem_Iic.1 hc)) (le_add_left (Set.mem_Iic.1 hc')) ?_
-  rw [← zero_add c, ← zero_add c', eval_add, eval_add, he]
+lemma Proper.of_nsmul {G : Type*} [AddCommGroup G] {P : GAP G} {t : ℕ} (ht : 1 ≤ t)
+    (h : (t • P).Proper) : P.Proper :=
+  (ext (one_nsmul _) (one_nsmul _) : 1 • P = P) ▸ h.of_nsmul_of_le ht
+
+variable {G : Type*} [AddCommMonoid G]
 
 /-- In a proper progression `P`, the length `P.bound v + 1` of each step is at most the number of
 points. -/
-lemma Proper.bound_add_one_le_card [DecidableEq G] {P : GAP G} (h : P.Proper) (v : G) :
+private lemma Proper.bound_add_one_le_card [DecidableEq G] {P : GAP G} (h : P.Proper) (v : G) :
     P.bound v + 1 ≤ #P.toFinset := by
   by_cases hv : v ∈ P.bound.support
   · rw [card_eq_size h]
-    exact Nat.le_of_dvd (Nat.pos_of_ne_zero (prod_ne_zero_iff.2 fun _ _ ↦ Nat.succ_ne_zero _))
-      (dvd_prod_of_mem _ hv)
+    exact single_le_prod (fun _ _ ↦ Nat.le_add_left 1 _) hv
   · simpa [Finsupp.notMem_support_iff.1 hv] using P.nonempty.card_pos
 
 /-- A progression of dimension at most `d` is given by `d` numbered steps `v i` with coefficient
 bounds `b i ≤ P.bound (v i)`, padding with steps of length `1`. -/
-lemma exists_ofSteps_eq (P : GAP G) {d : ℕ} (hd : P.dim ≤ d) :
+private lemma exists_ofSteps_eq (P : GAP G) {d : ℕ} (hd : P.dim ≤ d) :
     ∃ (v : Fin d → G) (b : Fin d → ℕ), (∀ i, b i ≤ P.bound (v i)) ∧
       ofSteps P.origin v (fun i ↦ b i + 1) = P := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hd
-  refine ⟨Fin.append P.step 0, Fin.append (fun i ↦ P.bound (P.step i)) 0, fun i ↦ ?_, ext rfl ?_⟩
-  · refine Fin.addCases (fun i ↦ ?_) (fun i ↦ ?_) i <;> simp
+  refine ⟨Fin.append P.step 0, Fin.append (fun i ↦ P.bound (P.step i)) 0, ?_, ext rfl ?_⟩
+  · intro i
+    induction i using Fin.addCases <;> simp
   · conv_rhs => rw [← P.bound_ofSteps_step_length P.origin]
     simp [ofSteps, Fin.sum_univ_add, length]
 
@@ -79,33 +76,33 @@ noncomputable def properGAPPointSets (d s : ℕ) : Finset (Finset G) :=
 
 variable {G}
 
+/-- A set lies in `properGAPPointSets G d s` if and only if it is the point set of a proper
+progression of dimension at most `d` with at most `s` points. -/
 lemma mem_properGAPPointSets {d s : ℕ} {P : Finset G} :
     P ∈ properGAPPointSets G d s ↔
       ∃ Q : GAP G, Q.Proper ∧ Q.dim ≤ d ∧ #Q.toFinset ≤ s ∧ Q.toFinset = P := by
   classical
   simp [properGAPPointSets]
 
-/-- The point set of the progression with origin `x.1`, numbered steps `x.2.1 i` and lengths
-`x.2.2 i + 1`. -/
-noncomputable def gapPointSetOfData {d s : ℕ} (x : G × (Fin d → G) × (Fin d → Fin (s + 1))) :
-    Finset G :=
-  (GAP.ofSteps x.1 x.2.1 fun i ↦ x.2.2 i + 1).toFinset
+/-- The point set of the progression with origin `a`, numbered steps `v i` and lengths `b i + 1`. -/
+private noncomputable def gapPointSetOfData (d s : ℕ) :
+    G × (Fin d → G) × (Fin d → Fin (s + 1)) → Finset G :=
+  fun (a, v, b) ↦ (GAP.ofSteps a v fun i ↦ b i + 1).toFinset
 
 /-- Every point set of a proper progression of dimension at most `d` with at most `s` points is
-`gapPointSetOfData x` for some data `x`. -/
-lemma properGAPPointSets_subset_image (d s : ℕ) :
-    properGAPPointSets G d s ⊆ univ.image (gapPointSetOfData (d := d) (s := s)) := by
+`gapPointSetOfData d s x` for some data `x`. -/
+private lemma properGAPPointSets_subset_image (d s : ℕ) :
+    properGAPPointSets G d s ⊆ univ.image (gapPointSetOfData d s) := by
   intro P hP
   obtain ⟨Q, hQ, hd, hs, rfl⟩ := mem_properGAPPointSets.1 hP
   obtain ⟨v, b, hb, hQb⟩ := Q.exists_ofSteps_eq hd
-  refine mem_image.2 ⟨⟨Q.origin, v, fun i ↦ ⟨b i, ?_⟩⟩, mem_univ _, ?_⟩
-  · grind [hb i, hQ.bound_add_one_le_card (v i)]
-  · exact congrArg GAP.toFinset hQb
+  exact mem_image.2 ⟨⟨Q.origin, v, fun i ↦ ⟨b i, by grind [hQ.bound_add_one_le_card (v i)]⟩⟩,
+    mem_univ _, congrArg GAP.toFinset hQb⟩
 
 variable (G) in
-/-- At most `#G ^ (d + 1) * (s + 1) ^ d` sets are the points of a proper progression in `G` of
-dimension at most `d` with at most `s` points. -/
-theorem card_properGAPPointSets_le (d s : ℕ) :
+/-- At most `Fintype.card G ^ (d + 1) * (s + 1) ^ d` sets are the points of a proper progression in
+`G` of dimension at most `d` with at most `s` points. -/
+lemma card_properGAPPointSets_le (d s : ℕ) :
     #(properGAPPointSets G d s) ≤ Fintype.card G ^ (d + 1) * (s + 1) ^ d := by
   grw [properGAPPointSets_subset_image, card_image_le]
   simp only [Fintype.card_prod, Fintype.card_pi, Fintype.card_fin, prod_const, card_univ]

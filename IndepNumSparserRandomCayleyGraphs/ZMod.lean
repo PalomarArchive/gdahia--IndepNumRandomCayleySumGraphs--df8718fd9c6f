@@ -5,187 +5,234 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import CountingSetsWithSmallSumset.RestrictedSumset
-public import Mathlib.Algebra.Field.ZMod
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import IndepNumSparserRandomCayleyGraphs.Dissociation.Count
-import IndepNumSparserRandomCayleyGraphs.Dissociation.ZMod
-import Mathlib.Analysis.Complex.ExponentialBounds
+public import CountingSetsWithSmallSumset.CayleySumGraph
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Probability.Distributions.SetBernoulli
+import IndepNumSparserRandomCayleyGraphs.Analysis.ExpExp
+import IndepNumSparserRandomCayleyGraphs.LowerBound.ZMod
+import IndepNumSparserRandomCayleyGraphs.Probability.RandomSet
+import IndepNumSparserRandomCayleyGraphs.UpperBound.ZMod
 
 /-!
-# Counting sets with large restricted sumset in `ZMod n`
+# The independence number of sparser random Cayley sum graphs
 
-Proposition 8.6 of Campos, Dahia and Marciano, *On the independence number of sparser random
-Cayley graphs*, proved in Appendix B: let `δ, η > 0` and let `n` be prime. If
-`k ≤ (log n) ^ (2 - η)` and `m ≥ δ * k ^ 2 / 10`, then at most `n ^ ((2 + δ + o(1)) * m / k)`
-sets `X ⊆ ZMod n` have `k` elements and a restricted sumset of size `m`, as `k → ∞`. The proof
-gives the exponent `(2 + ε) * m / k` for every `ε > 0`, as soon as `k` is at least the threshold
-of Lemma B.2 for `ε / 2` and at least `exp (max (exp ((5760 / (ε * δ)) ^ (1 / 3)))`
-`(max (8 / ε + 2) 6))`.
+Theorem 1.1 of Campos, Dahia and Marciano, *On the independence number of sparser random Cayley
+graphs*, with an explicit bound on `n`: for a prime `n` with `n₀ ε η ≤ n` and
+`log n ^ (-1 / 80) ≤ p ≤ 1 / 2`, the Cayley sum graph of a `p`-random subset of `ZMod n` has
+independence number between `(2 - ε) * logb (1 / (1 - p)) n` and `(2 + ε) * logb (1 / (1 - p)) n`
+with probability at least `1 - η`. With `p = 1 / 2`, the distribution of the random set is invariant
+under complements, and the complement of a Cayley sum graph is the Cayley sum graph of the
+complement, so the clique number has the same distribution. This gives the theorem of Green and
+Morris, the sharp form of Green's bound: for every `0 < ε` and `0 < η` and every large prime `n`,
+the clique number and the independence number of the Cayley sum graph of a uniformly random subset
+of `ZMod n` lie between `(2 - ε) * logb 2 n` and `(2 + ε) * logb 2 n` with probability at least
+`1 - η`. In particular, for large primes `n`, some Cayley sum graph on `ZMod n` has clique number
+and independence number at most `(2 + ε) * logb 2 n`.
 
-Fix `M = LargeDoubling.M n`. By Lemma B.2 every `M`-dissociated subset of such a set `X` has at
-most `d = (2 + ε / 2) * m / k` elements. Counting the sets by a maximal `M`-dissociated subset
-gives at most `(n + 1) ^ d * (2 * k + 3) ^ ((M + 1) * k)` of them, and
-`(M + 1) * k * log (2 * k + 3)` is small compared to `(m / k) * log n`.
+## Main definitions
+
+* `n₀ ε η`: the bound on `n` in Theorem 1.1.
+* `GreenMorris.n₀ ε η`: the bound on `n` in the theorem of Green and Morris.
+* `Ramsey.n₀ ε`: the bound on `n` in its Ramsey corollary.
 
 ## Main statements
 
-* `card_filter_le_rpow_two_add`: the count with exponent `(2 + ε) * m / k`.
-* `card_filter_le_rpow_two_add_add`: Proposition 8.6.
+* `le_setBernoulli_real_indepNum_mem_Icc`: Theorem 1.1.
+* `le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc`: the theorem of Green and Morris.
+* `exists_cliqueNum_le_and_indepNum_le`: its Ramsey corollary.
 -/
 
 @[expose] public section
 
-open Finset Real CountingSetsWithSmallSumset
+open Finset Real MeasureTheory ProbabilityTheory unitInterval CountingSetsWithSmallSumset
+  SimpleGraph
 
 namespace IndepNumSparserRandomCayleyGraphs
 
-/-- The final estimate: `(n + 1) ^ d * (2 * k + 3) ^ ((M + 1) * k) ≤ n ^ ((2 + ε) * q)` when
-`d ≤ (2 + ε / 2) * q`, `M ≤ log n / log (log n) ^ 4`, `δ * k / 10 ≤ q` and `log n` is large. -/
-lemma add_one_pow_mul_pow_le_rpow {n k d M : ℕ} {q δ ε θ : ℝ} (hn : 1 ≤ n) (hε : 0 < ε)
-    (hδ : 0 < δ) (hθ : θ = ε * δ / 40) (hd : d ≤ (2 + ε / 2) * q) (hq : δ * k / 10 ≤ q)
-    (hM : M ≤ log n / log (log n) ^ 4) (hkL : 2 * k + 3 ≤ log n ^ 3) (hL1 : 1 ≤ log n)
-    (hlog : 1 ≤ log (log n)) (hL : 8 / ε + 2 ≤ log n)
-    (hL₁ : 3 * log n / log (log n) ^ 3 + 3 * log (log n) ≤ θ * log n) :
-    (((n + 1) ^ d * (2 * k + 3) ^ ((M + 1) * k) : ℕ) : ℝ) ≤ n ^ ((2 + ε) * q) := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hL0 : 0 < log n := by linarith
-  have hq0 : 0 ≤ q := (by positivity : 0 ≤ δ * k / 10).trans hq
-  push_cast
-  rw [rpow_def_of_pos hn0, ← exp_log (by positivity : (0 : ℝ) < (n + 1) ^ d *
-    (2 * k + 3) ^ ((M + 1) * k)), exp_le_exp, log_mul (by positivity) (by positivity), log_pow,
-    log_pow]
-  have h₁ : log (n + 1) ≤ log n + 1 := by
-    have h := log_le_log (by positivity) (by linarith [(by exact_mod_cast hn : (1 : ℝ) ≤ n)] :
-      (n : ℝ) + 1 ≤ 2 * n)
-    rw [log_mul two_ne_zero hn0.ne'] at h
-    linarith [log_le_sub_one_of_pos (two_pos : (0 : ℝ) < 2)]
-  have h₂ : log (2 * k + 3) ≤ 3 * log (log n) := by
-    refine (log_le_log (by positivity) hkL).trans_eq ?_
-    rw [log_pow]
-    norm_num
-  have h₃ : (M + 1) * (3 * log (log n)) ≤ θ * log n := by
-    refine le_trans ?_ hL₁
-    have : M * (3 * log (log n)) ≤ 3 * log n / log (log n) ^ 3 := by
-      refine (mul_le_mul_of_nonneg_right hM (by positivity)).trans_eq ?_
-      field_simp
-    linarith
-  have h₄ : (d : ℝ) ≤ ε / 4 * q * log n := by
-    have : 2 + ε / 2 ≤ ε / 4 * log n :=
-      calc 2 + ε / 2 = ε / 4 * (8 / ε + 2) := by field_simp; ring
-        _ ≤ ε / 4 * log n := by gcongr
-    nlinarith
-  have hlogn : 0 ≤ log (log n) := by linarith
-  have h₅ : (k : ℝ) * ((M + 1) * (3 * log (log n))) ≤ ε / 4 * q * log n := by
-    refine (mul_le_mul_of_nonneg_left h₃ (Nat.cast_nonneg k)).trans ?_
-    rw [hθ]
-    nlinarith [mul_le_mul_of_nonneg_left hq (by positivity : 0 ≤ ε / 4 * log n)]
-  push_cast
-  nlinarith [mul_le_mul_of_nonneg_left h₁ (Nat.cast_nonneg d),
-    mul_le_mul_of_nonneg_left h₂ (by positivity : (0 : ℝ) ≤ (M + 1) * k),
-    mul_le_mul_of_nonneg_right hd hL0.le]
+section Probability
 
-/-- `3 * L / log L ^ 3 + 3 * log L ≤ θ * L` if `L > 0`, `log L ≥ 1` and
-`θ * log L ^ 3 ≥ 144`. -/
-lemma div_log_pow_add_le_of_le_mul_log_pow {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
-    (hL1 : 1 ≤ log L) (h : 144 ≤ θ * log L ^ 3) : 3 * L / log L ^ 3 + 3 * log L ≤ θ * L := by
-  have hLx : log L ^ 4 / 24 ≤ L := by
-    have := pow_div_factorial_le_exp (by linarith) 4 (x := log L)
-    rw [exp_log hL] at this
-    simpa [Nat.factorial] using this
-  have h₁ : 3 * L / log L ^ 3 ≤ θ * L / 48 := by
-    rw [div_le_iff₀ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left h hL.le]
-  nlinarith [mul_le_mul_of_nonneg_left hLx hθ.le, mul_le_mul_of_nonneg_right h (by linarith :
-    (0 : ℝ) ≤ log L)]
+variable {Ω : Type*} [MeasurableSpace Ω] [DiscreteMeasurableSpace Ω] {μ : Measure Ω}
+  [IsProbabilityMeasure μ] {f g : Ω → ℝ} {a b η η₁ η₂ : ℝ}
 
-/-- Proposition 8.6 with exponent `(2 + ε) * m / k`. Let `δ, η, ε > 0` and let `k` be at least
-`exp ((15 * (32 / min η 1) ^ 4) ^ (8 / min η 1))`, `(32 / ε + 4) ^ (4 / min η 1)`,
-`10464 * (16 / ε + 4) ^ 9 * (10 / δ + 1) ^ 8` and
-`exp (max (exp ((5760 / (ε * δ)) ^ (1 / 3))) (max (8 / ε + 2) 6))`. If `n` is prime,
-`k ≤ (log n) ^ (2 - η)` and `δ * k ^ 2 / 10 ≤ m`, then at most `n ^ ((2 + ε) * m / k)` sets
-`X ⊆ ZMod n` have `k` elements and a restricted sumset of size `m`. -/
-theorem card_filter_le_rpow_two_add {δ η ε : ℝ} (hδ : 0 < δ) (hη : 0 < η) (hε : 0 < ε) {k : ℕ}
-    (hk : max (max (exp ((15 * (32 / min η 1) ^ 4) ^ (8 / min η 1)))
-        (max ((32 / ε + 4) ^ (4 / min η 1)) (10464 * (16 / ε + 4) ^ 9 * (10 / δ + 1) ^ 8)))
-      (exp (max (exp ((5760 / (ε * δ)) ^ (1 / 3 : ℝ))) (max (8 / ε + 2) 6))) ≤ k)
-    (n m : ℕ) [Fact n.Prime] (hkn : k ≤ log n ^ (2 - η)) (hm : δ * k ^ 2 / 10 ≤ m) :
-    #{X : Finset (ZMod n) | #X = k ∧ #(restrictedSumset X) = m} ≤
-      (n : ℝ) ^ ((2 + ε) * m / k) := by
-  obtain ⟨hkB, hkL⟩ := max_le_iff.1 hk
-  have hB := card_le_of_isMDissociated hδ hη (ε := ε / 2) (by positivity) (k := k)
-    (by rwa [(by ring : 16 / (ε / 2) = 32 / ε), (by ring : 8 / (ε / 2) = 16 / ε)])
-  have hn := (Fact.out : n.Prime).one_lt
-  by_cases hnk : k ≤ n
-  swap
-  · have : ({X : Finset (ZMod n) | #X = k ∧ #(restrictedSumset X) = m} : Finset _) = ∅ := by
-      refine filter_eq_empty_iff.2 fun X _ hX ↦ hnk ?_
-      rw [← hX.1]
-      exact (card_le_univ X).trans_eq (ZMod.card n)
-    rw [this, card_empty, Nat.cast_zero]
-    positivity
-  have hk0 : (0 : ℝ) < k := (exp_pos _).trans_le hkL
-  have hL : max (exp ((5760 / (ε * δ)) ^ (1 / 3 : ℝ))) (max (8 / ε + 2) 6) ≤ log n := by
-    rw [le_log_iff_exp_le (by positivity)]
-    exact hkL.trans (by exact_mod_cast hnk)
-  obtain ⟨hc, hL₂, hL₃⟩ : _ ∧ _ ∧ _ := by simpa only [max_le_iff] using hL
-  have hlog : 1 ≤ log (log n) := by
-    rw [le_log_iff_exp_le (by linarith)]
-    linarith [exp_one_lt_three]
-  have h144 : 144 ≤ ε * δ / 40 * log (log n) ^ 3 := by
-    have hc3 := pow_le_pow_left₀ (by positivity) ((le_log_iff_exp_le (by linarith)).2 hc) 3
-    rw [← rpow_natCast, ← rpow_mul (by positivity)] at hc3
-    norm_num at hc3
-    calc (144 : ℝ) = ε * δ / 40 * (5760 / (ε * δ)) := by field_simp; norm_num
-      _ ≤ _ := by gcongr
-  have hM : (LargeDoubling.M n : ℝ) ≤ log n / log (log n) ^ 4 :=
-    Nat.floor_le (div_nonneg (by linarith) (by positivity))
-  have hMn : LargeDoubling.M n < n := by
-    have : log n / log (log n) ^ 4 ≤ log n :=
-      div_le_self (by linarith) (one_le_pow₀ hlog)
-    have := log_le_sub_one_of_pos (by positivity : (0 : ℝ) < n)
-    exact_mod_cast (hM.trans_lt (by linarith) : (LargeDoubling.M n : ℝ) < n)
-  have hcount := card_le_of_forall_isMDissociated_card_le hMn
-    (𝒳 := {X : Finset (ZMod n) | #X = k ∧ #(restrictedSumset X) = m}) (k := k)
-    (d := min ⌊(2 + ε / 2) * m / k⌋₊ k) (fun X hX ↦ (mem_filter.1 hX).2.1.le) ?_
-  · refine (Nat.cast_le.2 (hcount.trans (Nat.mul_le_mul_left _ ?_))).trans
-      (add_one_pow_mul_pow_le_rpow (k := k) hn.le hε hδ rfl ?_ ?_ hM ?_ (by linarith) hlog hL₂
-        (div_log_pow_add_le_of_le_mul_log_pow (by positivity) (by linarith) hlog h144)
-        |>.trans_eq (by rw [mul_div_assoc]))
-    · rw [pow_mul]
-      refine Nat.pow_le_pow_left ?_ k
-      have h₁ : 1 ≤ (2 * k + 3) ^ LargeDoubling.M n := Nat.one_le_pow _ _ (by grind)
-      have h₂ := Nat.pow_le_pow_left (by grind : 2 * min ⌊(2 + ε / 2) * m / k⌋₊ k + 3 ≤ 2 * k + 3)
-        (LargeDoubling.M n)
-      rw [pow_succ]
-      nlinarith
-    · exact (Nat.cast_le.2 (min_le_left _ _)).trans (Nat.floor_le (by positivity)) |>.trans_eq
-        (by rw [mul_div_assoc])
-    · rw [le_div_iff₀ hk0]
-      nlinarith
-    · have : (k : ℝ) ≤ log n ^ 2 := hkn.trans (by
-        simpa using rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ log n)
-          (by linarith : 2 - η ≤ 2))
-      nlinarith
-  · intro X hX D hDX hD
-    rw [mem_filter] at hX
-    refine le_min (Nat.le_floor (hB n m X D hkn hm hX.2.1 hX.2.2 hDX hD)) ?_
-    exact hX.2.1 ▸ card_le_card hDX
+/-- If `b < f` has probability at most `η`, then `f ≤ b` has probability at least `1 - η`. -/
+private lemma one_sub_le_probReal_setOf_apply_le (h : μ.real {ω | b < f ω} ≤ η) :
+    1 - η ≤ μ.real {ω | f ω ≤ b} := by
+  rw [← compl_compl {ω | f ω ≤ b}, probReal_compl_eq_one_sub .of_discrete, Set.compl_ofPred,
+    sub_le_sub_iff_left]
+  simpa using h
 
-/-- **Proposition 8.6**. Let `δ, η, ε > 0` and let `k` satisfy the bound of
-`card_filter_le_rpow_two_add`. If `n` is prime, `k ≤ (log n) ^ (2 - η)` and
-`δ * k ^ 2 / 10 ≤ m`, then at most `n ^ ((2 + δ + ε) * m / k)` sets `X ⊆ ZMod n` have `k`
-elements and a restricted sumset of size `m`. -/
-theorem card_filter_le_rpow_two_add_add {δ η ε : ℝ} (hδ : 0 < δ) (hη : 0 < η) (hε : 0 < ε)
-    {k : ℕ} (hk : max (max (exp ((15 * (32 / min η 1) ^ 4) ^ (8 / min η 1)))
-        (max ((32 / ε + 4) ^ (4 / min η 1)) (10464 * (16 / ε + 4) ^ 9 * (10 / δ + 1) ^ 8)))
-      (exp (max (exp ((5760 / (ε * δ)) ^ (1 / 3 : ℝ))) (max (8 / ε + 2) 6))) ≤ k)
-    (n m : ℕ) [Fact n.Prime] (hkn : k ≤ log n ^ (2 - η)) (hm : δ * k ^ 2 / 10 ≤ m) :
-    #{X : Finset (ZMod n) | #X = k ∧ #(restrictedSumset X) = m} ≤
-      (n : ℝ) ^ ((2 + δ + ε) * m / k) := by
-  refine (card_filter_le_rpow_two_add hδ hη hε hk n m hkn hm).trans (rpow_le_rpow_of_exponent_le
-    (by exact_mod_cast (Fact.out : n.Prime).one_lt.le) ?_)
-  gcongr
-  linarith
+/-- If `f < a` has probability at most `η`, then `a ≤ f` has probability at least `1 - η`. -/
+private lemma one_sub_le_probReal_setOf_le_apply (h : μ.real {ω | f ω < a} ≤ η) :
+    1 - η ≤ μ.real {ω | a ≤ f ω} := by
+  rw [← compl_compl {ω | a ≤ f ω}, probReal_compl_eq_one_sub .of_discrete, Set.compl_ofPred,
+    sub_le_sub_iff_left]
+  simpa using h
+
+/-- If `s` and `t` have probabilities at least `1 - η₁` and `1 - η₂`, then `s ∩ t` has probability
+at least `1 - (η₁ + η₂)`. -/
+private lemma one_sub_add_le_probReal_inter {s t : Set Ω} (hs : 1 - η₁ ≤ μ.real s)
+    (ht : 1 - η₂ ≤ μ.real t) : 1 - (η₁ + η₂) ≤ μ.real (s ∩ t) := by
+  linarith [measureReal_union_add_inter (μ := μ) (s := s) (.of_discrete : MeasurableSet t),
+    measureReal_le_one (μ := μ) (s := s ∪ t)]
+
+/-- If `b < f` and `b < g` have probabilities at most `η₁` and `η₂` with `η₁ + η₂ < 1`, then
+`f ω ≤ b` and `g ω ≤ b` for some `ω`. -/
+private lemma exists_apply_le_and_apply_le (hf : μ.real {ω | b < f ω} ≤ η₁)
+    (hg : μ.real {ω | b < g ω} ≤ η₂) (hη : η₁ + η₂ < 1) : ∃ ω, f ω ≤ b ∧ g ω ≤ b :=
+  nonempty_of_measureReal_ne_zero ((sub_pos.2 hη).trans_le (one_sub_add_le_probReal_inter
+    (one_sub_le_probReal_setOf_apply_le hf) (one_sub_le_probReal_setOf_apply_le hg))).ne'
+
+end Probability
+
+/-- If `0 ≤ x`, `0 < η` and `1 ≤ c`, then `x / min (η / c) 1 ≤ c * x / min η 1`. -/
+private lemma div_min_div_le_mul_div_min {x η c : ℝ} (hx : 0 ≤ x) (hη : 0 < η) (hc : 1 ≤ c) :
+    x / min (η / c) 1 ≤ c * x / min η 1 := by
+  rw [mul_comm, ← div_div_eq_mul_div, ← min_div_div_right (by linarith)]
+  grw [div_le_one_of_le₀ hc (by linarith)]
+
+/-- If `0 < η`, `1 ≤ c` and `exp (c * exp (exp (10 ^ 4 / min ε 1)) / min η 1) ≤ n`, then
+`exp (exp (exp (10 ^ 4 / min ε 1)) / min (η / c) 1) ≤ n`, the bound on `n` of the upper bound for
+`η / c`. -/
+private lemma exp_exp_exp_div_min_div_le {ε η c : ℝ} (hη : 0 < η) (hc : 1 ≤ c) {n : ℕ}
+    (hn : exp (c * exp (exp (10 ^ 4 / min ε 1)) / min η 1) ≤ n) :
+    exp (exp (exp (10 ^ 4 / min ε 1)) / min (η / c) 1) ≤ n :=
+  (exp_le_exp.2 (div_min_div_le_mul_div_min (exp_pos _).le hη hc)).trans hn
+
+/-- If `0 < ε`, `0 < η`, `1 ≤ c` and `exp (c * exp (exp (10 ^ 4 / min ε 1)) / min η 1) ≤ n`, then
+`exp (10 ^ 4 / (min ε 1 ^ 2 * min (η / c) 1)) ≤ n`, the bound on `n` of the lower bound for `η / c`.
+-/
+private lemma exp_div_sq_mul_min_div_le {ε η c : ℝ} (hε : 0 < ε) (hη : 0 < η) (hc : 1 ≤ c) {n : ℕ}
+    (hn : exp (c * exp (exp (10 ^ 4 / min ε 1)) / min η 1) ≤ n) :
+    exp (10 ^ 4 / (min ε 1 ^ 2 * min (η / c) 1)) ≤ n := by
+  grw [← exp_exp_exp_div_min_div_le hη hc hn,
+    ← ten_pow_four_div_sq_le_exp_exp (lt_min hε one_pos) (min_le_right ε 1), div_div]
+
+/-- If `0 < ε`, `0 < η`, `1 ≤ c` and `exp (c * exp (exp (10 ^ 4 / min ε 1)) / min η 1) ≤ n`, then
+`2 ^ 80 ≤ log n`. -/
+private lemma two_pow_eighty_le_log {ε η c : ℝ} (hε : 0 < ε) (hη : 0 < η) (hc : 1 ≤ c) {n : ℕ}
+    (hn : exp (c * exp (exp (10 ^ 4 / min ε 1)) / min η 1) ≤ n) : 2 ^ 80 ≤ log n := by
+  rw [le_log_iff_exp_le ((exp_pos _).trans_le hn)]
+  grw [← exp_exp_exp_div_min_div_le hη hc hn, ← le_div_self (exp_pos _).le
+    (by positivity : 0 < min (η / c) 1) (min_le_right _ _),
+    two_pow_eighty_le_exp_exp (lt_min hε one_pos) (min_le_right ε 1)]
+
+/-- The bound `n₀ ε η = exp (2 * exp (exp (10 ^ 4 / min ε 1)) / min η 1)` on `n` in Theorem 1.1. -/
+noncomputable def n₀ (ε η : ℝ) : ℝ :=
+  exp (2 * exp (exp (10 ^ 4 / min ε 1)) / min η 1)
+
+/-- **Theorem 1.1**. Let `0 < ε` and `0 < η`, let `n` be a prime with `n₀ ε η ≤ n` and let
+`log n ^ (-1 / 80) ≤ p ≤ 1 / 2`. Then the Cayley sum graph of a `p`-random subset of `ZMod n` has
+independence number between `(2 - ε) * logb (1 / (1 - p)) n` and `(2 + ε) * logb (1 / (1 - p)) n`
+with probability at least `1 - η`. -/
+theorem le_setBernoulli_real_indepNum_mem_Icc {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) {n : ℕ}
+    (hnprime : n.Prime) (hn : n₀ ε η ≤ n) (p : I) (hp : log n ^ (-(1 / 80) : ℝ) ≤ p)
+    (hp2 : (p : ℝ) ≤ 1 / 2) :
+    1 - η ≤ setBer((Set.univ : Set (ZMod n)), p).real
+      {A | ((cayleySumGraph A).indepNum : ℝ) ∈
+        Set.Icc ((2 - ε) * logb (1 / (1 - p)) n) ((2 + ε) * logb (1 / (1 - p)) n)} := by
+  have : Fact n.Prime := ⟨hnprime⟩
+  have hlog := two_pow_eighty_le_log hε hη one_le_two hn
+  have hp' : (log n)⁻¹ ≤ p := by
+    grw [← hp]
+    rw [← rpow_neg_one]
+    exact rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+  exact (one_sub_add_le_probReal_inter
+    (one_sub_le_probReal_setOf_le_apply (setBernoulli_real_indepNum_lt_mul_logb_le hε
+      (half_pos hη) (exp_div_sq_mul_min_div_le hε hη one_le_two hn) p hp' hp2))
+    (one_sub_le_probReal_setOf_apply_le (setBernoulli_real_lt_indepNum_le hε (half_pos hη)
+      (exp_exp_exp_div_min_div_le hη one_le_two hn) p hp hp2))).trans' (by linarith)
+
+/-- For `p = 1 / 2`, the distribution of the random set is invariant under complements. -/
+private lemma setBernoulli_real_half_preimage_compl {α : Type*} [Finite α] (S : Set (Set α)) :
+    setBer((Set.univ : Set α), (⟨1 / 2, by norm_num, by norm_num⟩ : I)).real (compl ⁻¹' S) =
+      setBer((Set.univ : Set α), (⟨1 / 2, by norm_num, by norm_num⟩ : I)).real S := by
+  classical
+  have := Fintype.ofFinite α
+  rw [setBernoulli_real_eq_sum_setWeight, setBernoulli_real_eq_sum_setWeight]
+  refine sum_nbij' compl compl (by simp) (by simp) (by simp) (by simp) ?_
+  intro A _
+  simp only [setWeight, card_compl, Nat.sub_sub_self (card_le_univ A)]
+  norm_num
+  ring
+
+/-- For `p = 1 / 2`, the clique number and the independence number of the Cayley sum graph of the
+random set have the same distribution. -/
+private lemma setBernoulli_real_half_cliqueNum_mem_eq (n : ℕ) [NeZero n] (S : Set ℝ) :
+    setBer((Set.univ : Set (ZMod n)), (⟨1 / 2, by norm_num, by norm_num⟩ : I)).real
+        {A | ((cayleySumGraph A).cliqueNum : ℝ) ∈ S} =
+      setBer((Set.univ : Set (ZMod n)), (⟨1 / 2, by norm_num, by norm_num⟩ : I)).real
+        {A | ((cayleySumGraph A).indepNum : ℝ) ∈ S} := by
+  rw [← setBernoulli_real_half_preimage_compl]
+  congr 1
+  ext A
+  simp [← indepNum_compl, compl_cayleySumGraph]
+
+/-- For `p = 1 / 2`, the base `1 / (1 - p)` of the logarithm is `2`. -/
+private lemma one_div_one_sub_half :
+    (1 : ℝ) / (1 - (⟨1 / 2, by norm_num, by norm_num⟩ : I)) = 2 := by
+  norm_num
+
+/-- If `2 ^ 80 ≤ log n`, then `log n ^ (-1 / 80) ≤ 1 / 2`. -/
+private lemma rpow_neg_one_div_eighty_le_half {n : ℕ} (hlog : 2 ^ 80 ≤ log n) :
+    log n ^ (-(1 / 80) : ℝ) ≤ 1 / 2 := by
+  calc log n ^ (-(1 / 80) : ℝ) ≤ (2 ^ 80 : ℝ) ^ (-(1 / 80) : ℝ) :=
+        rpow_le_rpow_of_nonpos (by positivity) hlog (by norm_num)
+    _ = 1 / 2 := by
+        rw [← rpow_natCast, ← rpow_mul (by norm_num)]
+        norm_num
+
+/-- The bound `GreenMorris.n₀ ε η = exp (4 * exp (exp (10 ^ 4 / min ε 1)) / min η 1)` on `n` in the
+theorem of Green and Morris. -/
+noncomputable def GreenMorris.n₀ (ε η : ℝ) : ℝ :=
+  exp (4 * exp (exp (10 ^ 4 / min ε 1)) / min η 1)
+
+/-- The bound of Theorem 1.1 for `η / 2` is at most the bound of the theorem of Green and Morris for
+`η`. -/
+private lemma n₀_div_two_le_greenMorris_n₀ {η : ℝ} (hη : 0 < η) (ε : ℝ) :
+    n₀ ε (η / 2) ≤ GreenMorris.n₀ ε η := by
+  rw [n₀, GreenMorris.n₀, exp_le_exp]
+  exact (div_min_div_le_mul_div_min (by positivity) hη one_le_two).trans_eq (by ring)
+
+/-- **The theorem of Green and Morris**, the sharp form of Green's bound. Let `0 < ε` and `0 < η`
+and let `n` be a prime with `GreenMorris.n₀ ε η ≤ n`. Then the Cayley sum graph of a uniformly
+random subset of `ZMod n` has clique number and independence number between `(2 - ε) * logb 2 n` and
+`(2 + ε) * logb 2 n` with probability at least `1 - η`. -/
+theorem le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc {ε η : ℝ} (hε : 0 < ε)
+    (hη : 0 < η) {n : ℕ} (hnprime : n.Prime) (hn : GreenMorris.n₀ ε η ≤ n) :
+    1 - η ≤ setBer((Set.univ : Set (ZMod n)), (⟨1 / 2, by norm_num, by norm_num⟩ : I)).real
+      {A | ((cayleySumGraph A).cliqueNum : ℝ) ∈
+          Set.Icc ((2 - ε) * logb 2 n) ((2 + ε) * logb 2 n) ∧
+        ((cayleySumGraph A).indepNum : ℝ) ∈
+          Set.Icc ((2 - ε) * logb 2 n) ((2 + ε) * logb 2 n)} := by
+  have : NeZero n := ⟨hnprime.ne_zero⟩
+  have hn' := (n₀_div_two_le_greenMorris_n₀ hη ε).trans hn
+  have hI := le_setBernoulli_real_indepNum_mem_Icc hε (half_pos hη) hnprime hn'
+    ⟨1 / 2, by norm_num, by norm_num⟩
+    (rpow_neg_one_div_eighty_le_half (two_pow_eighty_le_log hε (half_pos hη) one_le_two hn'))
+    le_rfl
+  rw [one_div_one_sub_half] at hI
+  exact (one_sub_add_le_probReal_inter
+    (hI.trans_eq (setBernoulli_real_half_cliqueNum_mem_eq n _).symm) hI).trans' (by linarith)
+
+/-- The bound `Ramsey.n₀ ε = exp (3 * exp (exp (10 ^ 4 / min ε 1)))` on `n` in the Ramsey corollary
+of Green and Morris. -/
+noncomputable def Ramsey.n₀ (ε : ℝ) : ℝ :=
+  exp (3 * exp (exp (10 ^ 4 / min ε 1)))
+
+/-- **The Ramsey corollary of Green and Morris**, the sharp form of Green's Ramsey bound. Let
+`0 < ε` and let `n` be a prime with `Ramsey.n₀ ε ≤ n`. Then some Cayley sum graph on `ZMod n` has
+clique number and independence number at most `(2 + ε) * logb 2 n`. -/
+theorem exists_cliqueNum_le_and_indepNum_le {ε : ℝ} (hε : 0 < ε) {n : ℕ} (hnprime : n.Prime)
+    (hn : Ramsey.n₀ ε ≤ n) :
+    ∃ A : Set (ZMod n), (cayleySumGraph A).cliqueNum ≤ (2 + ε) * logb 2 n ∧
+      (cayleySumGraph A).indepNum ≤ (2 + ε) * logb 2 n := by
+  have : Fact n.Prime := ⟨hnprime⟩
+  have hn' : exp (3 * exp (exp (10 ^ 4 / min ε 1)) / min 1 1) ≤ n := by simpa [Ramsey.n₀] using hn
+  have hI := setBernoulli_real_lt_indepNum_le hε (by norm_num)
+    (exp_exp_exp_div_min_div_le one_pos (by norm_num) hn') ⟨1 / 2, by norm_num, by norm_num⟩
+    (rpow_neg_one_div_eighty_le_half (two_pow_eighty_le_log hε one_pos (by norm_num) hn')) le_rfl
+  rw [one_div_one_sub_half] at hI
+  exact exists_apply_le_and_apply_le
+    ((setBernoulli_real_half_cliqueNum_mem_eq n (Set.Ioi _)).trans_le hI) hI (by norm_num)
 
 end IndepNumSparserRandomCayleyGraphs
