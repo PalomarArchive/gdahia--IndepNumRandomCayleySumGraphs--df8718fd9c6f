@@ -1,0 +1,12 @@
+{
+  "challenge_module": "IndepNumSparserRandomCayleyGraphsPalomar.Challenge",
+  "solution_module": "IndepNumSparserRandomCayleyGraphsPalomar.Solution",
+  "theorem_names": [
+    "IndepNumSparserRandomCayleyGraphs.le_setBernoulli_real_indepNum_mem_Icc'",
+    "IndepNumSparserRandomCayleyGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'",
+    "IndepNumSparserRandomCayleyGraphs.exists_cliqueNum_le_and_indepNum_le'"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

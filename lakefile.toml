@@ -1,0 +1,51 @@
+name = "IndepNumSparserRandomCayleyGraphs"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["IndepNumSparserRandomCayleyGraphs", "Solution"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# Source of the restricted sumset, of Cayley sum graphs and of Green's counts of sets with small
+# restricted sumset in `ZMod N`.
+[[require]]
+name = "CountingSetsWithSmallSumset"
+git = "https://github.com/gdahia/CountingSetsWithSmallSumset"
+rev = "9d2cc444d927dc312eeb3febea505562289d207f"
+
+# Source of Chang's theorem with a progression of dimension at most the Freiman dimension.
+[[require]]
+name = "ChangFreimanRuzsa"
+git = "https://github.com/gdahia/ChangFreimanRuzsa"
+rev = "8de7930217950811d7dd9dbc2c892eca5a89d860"
+
+# Source of the Freiman dimension and of Freiman's lemma.
+[[require]]
+name = "SumOfSetsInSeveralDimensions"
+git = "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
+rev = "bd2694b89fbe18ee5c4365a6330eba36d9f7ed8e"
+
+# Last, so that its pins of the shared dependencies take precedence on `lake update`. Pinned to
+# the commit TauCeti v4.35.0 pins, since Palomar requires TauCeti's exact manifest closure.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "074063781836922cb02701cd12943c9f51731afa"
+
+# The proof development; `Solution.lean` imports it.
+[[lean_lib]]
+name = "IndepNumSparserRandomCayleyGraphs"
+
+# The statement-only surface a reader audits. Not a default target, so that `lake build` does not
+# build its `sorry`s; the comparator job builds it by name.
+[[lean_lib]]
+name = "Challenge"
+roots = ["IndepNumSparserRandomCayleyGraphsPalomar.Challenge"]
+
+# Proves the declarations stated in `Challenge.lean`; Comparator checks the two agree.
+[[lean_lib]]
+name = "Solution"
+roots = ["IndepNumSparserRandomCayleyGraphsPalomar.Solution"]
