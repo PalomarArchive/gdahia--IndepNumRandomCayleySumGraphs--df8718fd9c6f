@@ -16,9 +16,10 @@ The proof follows the paper, with three changes.
 
 - Freiman's lemma via few translates is the sharp weak version proved in
   [sharp-weak-freiman-via-few-translates.tex](sharp-weak-freiman-via-few-translates.tex): a finite
-  set $A$ of affine dimension $r \ge 1$ has a subset $T$ with $\lvert T\rvert \le r + 1$ and
-  $\lvert A + T\rvert \ge (r + 2)\lvert A\rvert / 2$. The formalization proves it with a simplex
-  of maximal volume.
+  set $A$ of affine dimension $r \ge 1$ has a subset $T$ with
+  $\left\lvert T \right\rvert \le r + 1$ and
+  $\left\lvert A + T \right\rvert \ge (r + 2) \left\lvert A \right\rvert / 2$. The formalization
+  proves it with a simplex of maximal volume.
 - The fingerprints of sets with small restricted sumset come from the deterministic argument of
   Nenadov, [*A remark on the independence number of sparse random Cayley sum
   graphs*](https://arxiv.org/abs/2503.02100v1), instead of the supersaturation result of the paper.
@@ -103,12 +104,13 @@ The library also proves the following.
 [formalization.yaml](formalization.yaml) lists the differences from the paper.
 
 Proposition 8.6 bounds by $n^{(2 + \delta + \varepsilon) m / k}$, for $k$ above an explicit
-threshold depending on $\delta$, $\eta$ and $\varepsilon$, the number
-of sets $X \subseteq \mathbb{Z}/n\mathbb{Z}$ with $\lvert X\rvert = k$ and
-$\lvert X \mathbin{\hat{+}} X\rvert = m$, if $n$ is prime, $k \le (\log n)^{2 - \eta}$ and
-$m \ge \delta k^2 / 10$. The paper states it for sufficiently small $\delta$, for the subfamily
-$\mathcal{X}\_3^{(m)}$ of these sets, and with exponent $(2 + \delta + o(1)) m / k$; the proof
-gives the exponent $(2 + \varepsilon) m / k$, which the upper bound uses.
+threshold depending on $\delta$, $\eta$ and $\varepsilon$, the number of sets
+$X \subseteq \mathbb{Z}/n\mathbb{Z}$ with $\left\lvert X \right\rvert = k$ and
+$\left\lvert X \mathbin{\hat{+}} X \right\rvert = m$, if $n$ is prime,
+$k \le (\log n)^{2 - \eta}$ and $m \ge \delta k^2 / 10$. The paper states it for sufficiently
+small $\delta$, for the subfamily $\mathcal{X}\_3^{(m)}$ of these sets, and with exponent
+$(2 + \delta + o(1)) m / k$; the proof gives the exponent $(2 + \varepsilon) m / k$, which the
+upper bound uses.
 
 [Challenge.lean](IndepNumSparserRandomCayleyGraphsPalomar/Challenge.lean) contains Theorems 1
 to 3, under the library names with a prime and with `sorry` placeholders.
