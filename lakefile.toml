@@ -14,26 +14,26 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "CountingSetsWithSmallSumset"
 git = "https://github.com/gdahia/CountingSetsWithSmallSumset"
-rev = "9d2cc444d927dc312eeb3febea505562289d207f"
+rev = "56acf46b8d4aced99a05fc219f7d12287588146a"
 
 # Source of Chang's theorem with a progression of dimension at most the Freiman dimension.
 [[require]]
 name = "ChangFreimanRuzsa"
 git = "https://github.com/gdahia/ChangFreimanRuzsa"
-rev = "8de7930217950811d7dd9dbc2c892eca5a89d860"
+rev = "9b982dd5390b720766b5254266cc9325c6dd3543"
 
 # Source of the Freiman dimension and of Freiman's lemma.
 [[require]]
 name = "SumOfSetsInSeveralDimensions"
 git = "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
-rev = "bd2694b89fbe18ee5c4365a6330eba36d9f7ed8e"
+rev = "24fcd0e57388a656c971fb54d47881123bc35128"
 
 # Last, so that its pins of the shared dependencies take precedence on `lake update`. Pinned to
-# the commit TauCeti v4.35.0 pins, since Palomar requires TauCeti's exact manifest closure.
+# the commit TauCeti v4.36.0 pins, since Palomar requires TauCeti's exact manifest closure.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "074063781836922cb02701cd12943c9f51731afa"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

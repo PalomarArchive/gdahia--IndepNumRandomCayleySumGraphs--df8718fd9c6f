@@ -78,11 +78,11 @@ private lemma toMatrix_ite {ι k V : Type*} [Fintype ι] [DecidableEq ι] [CommR
   ext i k
   rw [toMatrix_apply, diagonal_mul]
   by_cases hi : i ∈ J
-  · simp only [hi, ↓reduceIte, AffineMap.apply_sub, coord_apply, Matrix.add_apply, one_apply,
+  · simp only [hi, ↓reduceIte, AffineMap.apply_sub, coord_apply, Matrix.add_apply, Matrix.one_apply,
       Matrix.mul_apply, univ_unique, PUnit.default_eq_unit, replicateCol_apply, replicateRow_apply,
       sum_const, card_singleton, one_smul, eq_comm]
     ring
-  · simp [hi, coord_apply, one_apply, Matrix.mul_apply, eq_comm]
+  · simp [hi, coord_apply, Matrix.one_apply, Matrix.mul_apply, eq_comm]
 
 end AffineBasis
 

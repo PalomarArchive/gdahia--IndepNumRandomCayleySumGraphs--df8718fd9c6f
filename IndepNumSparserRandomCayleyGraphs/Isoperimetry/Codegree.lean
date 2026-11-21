@@ -108,7 +108,7 @@ private lemma card_filter_sub_ne_zero_le_four {s : ι → ℤ} {a b c d : ι}
   grw [← card_le_four (a := a) (b := b) (c := c) (d := d)]
   apply card_le_card
   intro i hi
-  by_contra! hne
+  by_contra hne
   simp_all [Pi.single_apply]
 
 variable (S t)
