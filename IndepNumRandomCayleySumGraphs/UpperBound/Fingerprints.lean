@@ -34,7 +34,7 @@ open Finset CountingSetsWithSmallSumset
 
 namespace IndepNumRandomCayleySumGraphs
 
-variable (G : Type*) [Fintype G] [DecidableEq G] [AddCommMonoid G]
+variable (G : Type*) [Fintype G] [DecidableEq G] [AddCommGroup G]
 
 /-- The fingerprints: the sets `F ⊆ P`, for `P` the points of a proper progression in `G` of
 dimension at most `d` with at most `s` points, with `#F ≤ f` and

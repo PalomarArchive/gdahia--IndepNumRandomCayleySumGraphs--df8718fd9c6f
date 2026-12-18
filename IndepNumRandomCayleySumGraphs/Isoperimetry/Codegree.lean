@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Tactic.Bound
 import Mathlib.Tactic.LinearCombination
+import TauCeti.Data.Finset.Basic
 
 /-!
 # Sparse adjacent triples

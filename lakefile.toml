@@ -15,13 +15,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "CountingSetsWithSmallSumset"
 git = "https://github.com/gdahia/CountingSetsWithSmallSumset"
-rev = "56acf46b8d4aced99a05fc219f7d12287588146a"
+rev = "9d8679800682e69abd5e95a2ad3150145a91207b"
 
 # Source of Chang's theorem with a progression of dimension at most the Freiman dimension.
 [[require]]
 name = "ChangFreimanRuzsa"
 git = "https://github.com/gdahia/ChangFreimanRuzsa"
-rev = "9b982dd5390b720766b5254266cc9325c6dd3543"
+rev = "da628e51daae8e69d9b9801f6fac2e7d82350d18"
 
 # Source of the Freiman dimension and of Freiman's lemma.
 [[require]]
@@ -29,12 +29,19 @@ name = "SumOfSetsInSeveralDimensions"
 git = "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
 rev = "24fcd0e57388a656c971fb54d47881123bc35128"
 
+# Source of the probability that a random set misses a finite set and of a bound on the number of
+# distinct pairs of a finite set.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti.git"
+rev = "8da081f38942c3b2b4930ac863f772106d6ef9d8"
+
 # Last, so that its pins of the shared dependencies take precedence on `lake update`. Pinned to
-# the commit TauCeti v4.36.0 pins, since Palomar requires TauCeti's exact manifest closure.
+# the commit TauCeti v4.37.0 pins, since Palomar requires TauCeti's exact manifest closure.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

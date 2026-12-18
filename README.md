@@ -14,13 +14,14 @@ The proof of the upper bound uses the deterministic fingerprint argument of Rajk
 [*A remark on the independence number of sparse random Cayley sum
 graphs*](https://arxiv.org/abs/2503.02100v1), in place of the supersaturation argument of the
 paper, with a sharp weak form of Freiman's lemma via few translates from an unpublished note
-written by ChatGPT 5.5. It builds on three Lake dependencies:
+written by ChatGPT 5.5. It builds on four Lake dependencies:
 [CountingSetsWithSmallSumset](https://github.com/gdahia/CountingSetsWithSmallSumset) for
 restricted sumsets, Cayley sum graphs and Green's count of sets with small restricted sumset,
 [ChangFreimanRuzsa](https://github.com/gdahia/ChangFreimanRuzsa) for Chang's theorem in
 $\mathbb{Z}/n\mathbb{Z}$, and
 [SumOfSetsInSeveralDimensions](https://github.com/gdahia/SumOfSetsInSeveralDimensions) for
-Freiman dimension and Freiman models.
+Freiman dimension and Freiman models, and [Tau Ceti](https://github.com/TauCetiProject/TauCeti)
+for the probability that a random set misses a finite set.
 
 ## Results
 
@@ -125,7 +126,7 @@ and `propext`, `Classical.choice` and `Quot.sound` as the permitted axioms.
 ## Build
 
 The Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and
-`lake-manifest.json`, which also pins the commits of the three dependencies that Lake fetches
+`lake-manifest.json`, which also pins the commits of the four dependencies that Lake fetches
 from GitHub.
 
 ```sh

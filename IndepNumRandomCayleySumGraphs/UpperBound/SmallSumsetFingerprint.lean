@@ -25,8 +25,8 @@ with at most `changBound k` points. The fingerprint lemma then gives `F ⊆ X'` 
 
 ## Main definitions
 
-* `changBound k`: the bound `exp (10 ^ 30 * κ ^ 7 + 7 * κ ^ 2 * log 2) * k` of Chang's theorem, with
-  `κ = 4 * k ^ (1 / 40)`.
+* `changBound k`: the bound `exp (10 ^ 30 * κ ^ 7 + 7 * κ ^ 2 * log 2) * k` on the number of points
+  of the progression of Chang's theorem, with `κ = 4 * k ^ (1 / 40)`.
 
 ## Main statements
 
@@ -166,6 +166,16 @@ private lemma exists_subset_card_le_and_le_card_restrictedSumset {X' : Finset G}
 
 end Group
 
+/-- The exponent `10 ^ 10 * κ ^ 2 * (1 + log κ) ^ 3 + 2 * κ * log 2` of Chang's theorem with `t = 2`
+is at most `10 ^ 30 * κ ^ 7 + 7 * κ ^ 2 * log 2` if `1 ≤ κ`, since `1 + log κ ≤ κ`. -/
+private lemma chang_exponent_le {κ : ℝ} (hκ : 1 ≤ κ) :
+    10 ^ 10 * κ ^ 2 * (1 + log κ) ^ 3 + 2 * κ * log 2 ≤ 10 ^ 30 * κ ^ 7 + 7 * κ ^ 2 * log 2 := by
+  grw [pow_le_pow_left₀ (by linarith [log_nonneg hκ])
+    (by linarith [log_le_sub_one_of_pos (by linarith : 0 < κ)] : 1 + log κ ≤ κ) 3]
+  nlinarith [pow_le_pow_right₀ hκ (by norm_num : 5 ≤ 7), pow_pos (by linarith : 0 < κ) 7,
+    mul_le_mul_of_nonneg_right (by nlinarith : κ ≤ κ ^ 2) (log_nonneg one_le_two),
+    mul_nonneg (sq_nonneg κ) (log_nonneg one_le_two)]
+
 /-- Step 4 of the proof, Chang's theorem with `t = 2` and `κ = 4 * k ^ (1 / 40)`. Let
 `8 ≤ k ^ (1 / 40)` and `changBound k ≤ n` for a prime `n`. A set `X' ⊆ ZMod n` with between `k / 2`
 and `k` elements and `#(X' + X') ≤ 4 * k ^ (1 / 40) * #X'` lies in the points of a proper
@@ -177,10 +187,12 @@ private lemma exists_mem_properGAPPointSets_subset {n k : ℕ} [Fact n.Prime]
     ∃ P ∈ properGAPPointSets (ZMod n) (freimanDim X') ⌊changBound k⌋₊, X' ⊆ P := by
   have hk := (rpow_one_div_ofNat_pow_ofNat (Nat.cast_nonneg k) 40).symm
   set r := (k : ℝ) ^ (1 / 40 : ℝ)
-  have hb : exp (10 ^ 30 * (4 * r) ^ 7 + 7 * (4 * r) ^ 2 * log ((2 : ℕ) : ℝ)) * #X' ≤
-      changBound k := by
+  have hb : exp (10 ^ 10 * (4 * r) ^ 2 * (1 + log (4 * r)) ^ 3 + 2 * (4 * r) * log ((2 : ℕ) : ℝ)) *
+      #X' ≤ changBound k := by
     rw [changBound, Nat.cast_ofNat]
-    gcongr
+    gcongr exp ?_ * ?_
+    · exact chang_exponent_le (by linarith)
+    · exact_mod_cast hhi
   have hX' : 7 * 10 ^ 7 * (4 * r) ^ 2 ≤ #X' := by
     grw [← hlo, hk]
     nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) hr 38) (sq_nonneg r),
@@ -188,8 +200,9 @@ private lemma exists_mem_properGAPPointSets_subset {n k : ℕ} [Fact n.Prime]
   obtain ⟨Q, hQ, hXQ, hdim, hcard⟩ :=
     ChangFreimanRuzsa.exists_tProperGAP_zmod_subset_dim_le_freimanDim_card_le (t := 2)
       (κ := 4 * r) X' Fact.out le_rfl (by linarith) hXX hX' (hb.trans hn)
-  exact ⟨Q.toFinset, mem_properGAPPointSets.2 ⟨Q, ChangFreimanRuzsa.GAP.Proper.of_nsmul
-    (by norm_num) hQ, hdim, Nat.le_floor (hcard.trans hb), rfl⟩, hXQ⟩
+  have hQ1 : Q.Proper 1 := by simpa using GAP.proper_natCast_mono (s := 1) (by norm_num) hQ
+  exact ⟨Q.toFinset, mem_properGAPPointSets.2 ⟨Q, hQ1, hdim, Nat.le_floor (hcard.trans hb), rfl⟩,
+    hXQ⟩
 
 /-- Fingerprints of sets with small restricted sumset. Let `0 < ε` and `max 8 (640 / ε) ^ 40 ≤ k`.
 If `n` is a prime with `changBound k ≤ n`, then every `X ⊆ ZMod n` with `k` elements and

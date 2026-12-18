@@ -100,6 +100,11 @@ related_formalizations:
     note: >-
       A Lake dependency. The library uses its Freiman dimension, Freiman models in Q^d and
       Freiman's lemma.
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: >-
+      A Lake dependency, which ChangFreimanRuzsa also requires. The library uses its probability
+      (1 - p)^#F that a p-random set misses a finite set F and its bound #s.offDiag ≤ #s^2.
 
 status:
   scope: >-
@@ -125,7 +130,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Six instructions in turn. The first asked the agent to prepare the repository as a
+        Seven instructions in turn. The first asked the agent to prepare the repository as a
         Palomar submission, to import the formalizations of Chang's theorem, Freiman's lemma and
         Green's paper as dependencies, and to formalize Appendix B; during that work Gabriel Dahia
         suggested replacing the isoperimetric inequality of Wang and Wang by a simpler argument
@@ -159,6 +164,11 @@ automation:
         of the main file to Math. Last, he asked to drop the word Restricted from the names of
         the files and of the namespace of the upper bound, and for a one-character notation for
         the restricted sumset, defined in CountingSetsWithSmallSumset and used in this library.
+        The seventh asked the agent to port this work to the main branch without the move to
+        Math, to replace results of the library by results of Mathlib and Tau Ceti, and to update
+        the project to the latest stable Lean with the published CountingSetsWithSmallSumset;
+        Gabriel Dahia chose v4.37.0, the latest release of Tau Ceti, over Lean v4.37.1, and
+        updated ChangFreimanRuzsa and CountingSetsWithSmallSumset to v4.37.0 meanwhile.
   spend_usd: "not tracked"
   notes: >-
     Claude Code, directed by Gabriel Dahia, wrote the library, Challenge.lean, Solution.lean, the
@@ -196,8 +206,16 @@ automation:
     LargeSumset. For the notation, subagents made restrictedSumset a function of two sets in
     CountingSetsWithSmallSumset, with the scoped notation A ⨣ B, and wrote X ⨣ X in the
     statements and docstrings of this library; the names of the lemmas did not change. The
-    statements of Challenge.lean and Solution.lean are again unchanged. Every proof is checked by
-    Lean.
+    statements of Challenge.lean and Solution.lean are again unchanged. To port the work to the
+    main branch, the agent restored Probability/RandomSet.lean, Probability/SecondMoment.lean and
+    the lemmas on probabilities of ZMod.lean, so that the library no longer requires Math, and
+    went back to restrictedSumset X, since the published CountingSetsWithSmallSumset has no
+    notation ⨣. It then searched Mathlib and Tau Ceti for results of the library, replaced two of
+    them by lemmas of Tau Ceti, which the project now requires directly, and moved the project to
+    Lean, Mathlib and Tau Ceti v4.37.0. For the new release of ChangFreimanRuzsa, whose
+    progressions have numbered steps and whose form of Chang's theorem has a smaller bound, it
+    rewrote the count of proper progressions, padding a progression with steps of bound 0, and
+    kept changBound as an upper bound on the new bound. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-

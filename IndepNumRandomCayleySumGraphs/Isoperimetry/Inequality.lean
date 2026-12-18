@@ -9,6 +9,7 @@ public import IndepNumRandomCayleySumGraphs.Grid.Basic
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 import IndepNumRandomCayleySumGraphs.Isoperimetry.Codegree
+import TauCeti.Data.Finset.Basic
 
 /-!
 # The isoperimetric inequality in the grid

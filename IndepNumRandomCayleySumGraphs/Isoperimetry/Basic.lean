@@ -53,10 +53,6 @@ section offDiag
 
 variable {α : Type*} (s : Finset α)
 
-/-- `#s.offDiag ≤ #s ^ 2`. -/
-lemma card_offDiag_le_sq : #s.offDiag ≤ #s ^ 2 := by
-  grind [offDiag_card]
-
 /-- `2 * (#s - 1) ≤ #s.offDiag`. -/
 lemma two_mul_card_sub_one_le_card_offDiag : 2 * (#s - 1) ≤ #s.offDiag := by
   rw [offDiag_card, ← Nat.mul_sub_one]
