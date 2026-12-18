@@ -1,7 +1,8 @@
-name = "IndepNumSparserRandomCayleyGraphs"
+name = "IndepNumRandomCayleySumGraphs"
+enableArtifactCache = true
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["IndepNumSparserRandomCayleyGraphs", "Solution"]
+defaultTargets = ["IndepNumRandomCayleySumGraphs", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -37,15 +38,15 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]
-name = "IndepNumSparserRandomCayleyGraphs"
+name = "IndepNumRandomCayleySumGraphs"
 
 # The statement-only surface a reader audits. Not a default target, so that `lake build` does not
 # build its `sorry`s; the comparator job builds it by name.
 [[lean_lib]]
 name = "Challenge"
-roots = ["IndepNumSparserRandomCayleyGraphsPalomar.Challenge"]
+roots = ["IndepNumRandomCayleySumGraphsPalomar.Challenge"]
 
 # Proves the declarations stated in `Challenge.lean`; Comparator checks the two agree.
 [[lean_lib]]
 name = "Solution"
-roots = ["IndepNumSparserRandomCayleyGraphsPalomar.Solution"]
+roots = ["IndepNumRandomCayleySumGraphsPalomar.Solution"]

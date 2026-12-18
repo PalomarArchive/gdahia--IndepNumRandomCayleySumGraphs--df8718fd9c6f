@@ -114,7 +114,7 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus 5.5", "Claude Sonnet 5.5"]
+      models: ["Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Fable 5.2"]
       framework: "Claude Code"
       tool_setup: >-
         Lean 4, Mathlib, a shell, the arXiv source of the paper, the LaTeX note on the sharp weak
@@ -125,7 +125,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Four instructions in turn. The first asked the agent to prepare the repository as a
+        Six instructions in turn. The first asked the agent to prepare the repository as a
         Palomar submission, to import the formalizations of Chang's theorem, Freiman's lemma and
         Green's paper as dependencies, and to formalize Appendix B; during that work Gabriel Dahia
         suggested replacing the isoperimetric inequality of Wang and Wang by a simpler argument
@@ -142,7 +142,23 @@ automation:
         hypotheses n₀ ≤ n with a definition n₀ for each bound, in Challenge.lean as well, and to
         name the hypotheses hn and hnprime. The fourth asked the agent to take the primality of n
         in Theorem 1.1 as a hypothesis instead of a Fact instance, to make the changes it had
-        skipped as low value, and to keep public only the lemmas that need to be.
+        skipped as low value, and to keep public only the lemmas that need to be. The fifth asked
+        to move the results that the maintainer's combinatorics projects share, the lemmas on
+        p-random sets, into a new package structured like Mathlib so that they can be
+        upstreamed, and to make the projects require it, with follow-ups to name the package MiscGD
+        and then Math. The sixth asked the agent to review the proofs and the style of the library
+        and to list recommendations, then to write a guide for each recommendation, and then to
+        delegate the guides to subagents and to check their results; Gabriel Dahia chose which
+        recommendations to apply and the names of the new definition and of the renamed files
+        and lemmas, asked for the bound n^(-ck) for sets with large restricted sumset and for
+        the deletion of the lemmas this leaves unused, and suggested separate worktrees with a
+        shared build cache to run the subagents in parallel. He then decided the points the
+        agent had left open: to rename the namespace of the parameters of that regime, to make
+        private the definitions used only in their own file, to move a lemma on a quadratic
+        inequality into the file that uses it, and to move the general lemmas on probabilities
+        of the main file to Math. Last, he asked to drop the word Restricted from the names of
+        the files and of the namespace of the upper bound, and for a one-character notation for
+        the restricted sumset, defined in CountingSetsWithSmallSumset and used in this library.
   spend_usd: "not tracked"
   notes: >-
     Claude Code, directed by Gabriel Dahia, wrote the library, Challenge.lean, Solution.lean, the
@@ -159,7 +175,29 @@ automation:
     the upper bound into shared lemmas. In the last round, it replaced the Fact instance in
     Theorem 1.1 by the hypothesis hnprime, in the library and in Challenge.lean, rewrote the
     simplex argument with Mathlib's affine bases, and made private the lemmas used only in their
-    own file. Every proof is checked by Lean.
+    own file. For Math, the agent replaced setBernoulli_real_exists_disjoint_le and its
+    private helper with the general lemma of the package, required CountingSetsWithSmallSumset
+    from the sibling directory while it moves its lemmas on random sets to Math, and left the
+    statements of Challenge.lean and Solution.lean unchanged. In the review of the proofs and the
+    style, the main agent, Claude Fable 5.2, listed fourteen recommendations and wrote a guide
+    for each, after compiling the main new lemmas in scratch files. Subagents running Claude
+    Opus 5.5 then applied the guides, some in separate worktrees. They stated the second moment
+    method and the invariance of the random set under complements in Math and deleted the
+    library's own files on random sets, split the lower bound into the second moment bound in a
+    finite abelian group and the theorem in Z/nZ, replaced exposed sections by lemmas about the
+    definitions, made private the lemmas and the definitions used only in their own file, and
+    gave the lower bound on k of Proposition 8.6 the definition LargeSumset.k₀. They
+    also proved the bound n^(-(ε^2/160) k) for sets with large restricted sumset, with the bound
+    1/k as a corollary, deleted three unused restatements of results of the paper and one unused
+    lemma, renamed three lemmas, the files of the upper bound and the namespace LargeDoubling,
+    and shortened several proofs. The main agent compared each result with its guide, merged
+    the worktrees, and moved the general lemmas on probabilities of ZMod.lean to Math. It then
+    dropped Restricted from the names of the files of the upper bound and of the namespace
+    LargeSumset. For the notation, subagents made restrictedSumset a function of two sets in
+    CountingSetsWithSmallSumset, with the scoped notation A ⨣ B, and wrote X ⨣ X in the
+    statements and docstrings of this library; the names of the lemmas did not change. The
+    statements of Challenge.lean and Solution.lean are again unchanged. Every proof is checked by
+    Lean.
 
 fidelity:
   divergences: >-
@@ -185,23 +223,23 @@ review:
   notes: "Unreviewed"
 
 alignment:
-  namespace: "IndepNumSparserRandomCayleyGraphs"
+  namespace: "IndepNumRandomCayleySumGraphs"
   statements:
     - source: "Theorem 1.1"
-      lean: "IndepNumSparserRandomCayleyGraphs.le_setBernoulli_real_indepNum_mem_Icc'"
-      module: "IndepNumSparserRandomCayleyGraphsPalomar.Challenge"
+      lean: "IndepNumRandomCayleySumGraphs.le_setBernoulli_real_indepNum_mem_Icc'"
+      module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
       note: >-
         For (log n)^(-1/80) ≤ p ≤ 1/2 and primes
         n ≥ n₀' ε η = exp(2 exp(exp(10^4/min(ε, 1)))/min(η, 1)).
     - source: "Green and Morris, clique number of random Cayley sum graphs"
-      lean: "IndepNumSparserRandomCayleyGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'"
-      module: "IndepNumSparserRandomCayleyGraphsPalomar.Challenge"
+      lean: "IndepNumRandomCayleySumGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'"
+      module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
       note: "Both numbers in [(2 - ε) log_2 n, (2 + ε) log_2 n] for n ≥ GreenMorris.n₀' ε η."
     - source: "Green and Morris, Ramsey corollary"
-      lean: "IndepNumSparserRandomCayleyGraphs.exists_cliqueNum_le_and_indepNum_le'"
-      module: "IndepNumSparserRandomCayleyGraphsPalomar.Challenge"
+      lean: "IndepNumRandomCayleySumGraphs.exists_cliqueNum_le_and_indepNum_le'"
+      module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
       note: "Some A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n, for n ≥ Ramsey.n₀' ε."
 
