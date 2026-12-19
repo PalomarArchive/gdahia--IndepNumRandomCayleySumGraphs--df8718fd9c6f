@@ -130,7 +130,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Seven instructions in turn. The first asked the agent to prepare the repository as a
+        Eight instructions in turn. The first asked the agent to prepare the repository as a
         Palomar submission, to import the formalizations of Chang's theorem, Freiman's lemma and
         Green's paper as dependencies, and to formalize Appendix B; during that work Gabriel Dahia
         suggested replacing the isoperimetric inequality of Wang and Wang by a simpler argument
@@ -168,7 +168,8 @@ automation:
         Math, to replace results of the library by results of Mathlib and Tau Ceti, and to update
         the project to the latest stable Lean with the published CountingSetsWithSmallSumset;
         Gabriel Dahia chose v4.37.0, the latest release of Tau Ceti, over Lean v4.37.1, and
-        updated ChangFreimanRuzsa and CountingSetsWithSmallSumset to v4.37.0 meanwhile.
+        updated ChangFreimanRuzsa and CountingSetsWithSmallSumset to v4.37.0 meanwhile. The
+        eighth asked for a single bound n₀ on n in the three statements, even if it is looser.
   spend_usd: "not tracked"
   notes: >-
     Claude Code, directed by Gabriel Dahia, wrote the library, Challenge.lean, Solution.lean, the
@@ -215,7 +216,10 @@ automation:
     Lean, Mathlib and Tau Ceti v4.37.0. For the new release of ChangFreimanRuzsa, whose
     progressions have numbered steps and whose form of Chang's theorem has a smaller bound, it
     rewrote the count of proper progressions, padding a progression with steps of bound 0, and
-    kept changBound as an upper bound on the new bound. Every proof is checked by Lean.
+    kept changBound as an upper bound on the new bound. Finally, it replaced the three bounds on n
+    by the single definition n₀, with the constant 4 of the theorem of Green and Morris in place of
+    2 in Theorem 1.1 and of 3 in the Ramsey corollary, in the library, Challenge.lean and
+    Solution.lean. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -224,16 +228,15 @@ fidelity:
     Theorem 9.1. Some upper bound on p is needed: for p = 1 the Cayley sum graph is complete, so
     its independence number is 1, while log_(1/(1 - p)) n = 0. The term o(1), "with high
     probability" and "n large" are made explicit: with ε' = min(ε, 1), η' = min(η, 1) and
-    E = exp(exp(10^4/ε')), for every prime n ≥ n₀ ε η = exp(2E/η') and every p with
+    E = exp(exp(10^4/ε')), for every prime n ≥ n₀ ε η = exp(4E/η') and every p with
     (log n)^(-1/80) ≤ p ≤ 1/2, the independence number lies in
     [(2 - ε) log_(1/(1 - p)) n, (2 + ε) log_(1/(1 - p)) n] with probability at least 1 - η.
 
     Green and Morris. They state the theorem for the clique number, asymptotically. The Lean
     statement bounds the clique number and the independence number at once, between
     (2 - ε) log_2 n and (2 + ε) log_2 n with probability at least 1 - η, for every prime
-    n ≥ GreenMorris.n₀ ε η = exp(4E/η'). The Ramsey corollary asserts, for every prime
-    n ≥ Ramsey.n₀ ε = exp(3E), the existence of
-    A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n.
+    n ≥ n₀ ε η. The Ramsey corollary asserts, for every prime n ≥ n₀ ε 1 = exp(4E), the existence
+    of A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n.
 
 review:
   status: "unchecked"
@@ -249,17 +252,17 @@ alignment:
       status: "proved"
       note: >-
         For (log n)^(-1/80) ≤ p ≤ 1/2 and primes
-        n ≥ n₀' ε η = exp(2 exp(exp(10^4/min(ε, 1)))/min(η, 1)).
+        n ≥ n₀' ε η = exp(4 exp(exp(10^4/min(ε, 1)))/min(η, 1)).
     - source: "Green and Morris, clique number of random Cayley sum graphs"
       lean: "IndepNumRandomCayleySumGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'"
       module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
-      note: "Both numbers in [(2 - ε) log_2 n, (2 + ε) log_2 n] for n ≥ GreenMorris.n₀' ε η."
+      note: "Both numbers in [(2 - ε) log_2 n, (2 + ε) log_2 n] for primes n ≥ n₀' ε η."
     - source: "Green and Morris, Ramsey corollary"
       lean: "IndepNumRandomCayleySumGraphs.exists_cliqueNum_le_and_indepNum_le'"
       module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
-      note: "Some A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n, for n ≥ Ramsey.n₀' ε."
+      note: "Some A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n, for primes n ≥ n₀' ε 1."
 
 acknowledgements: >-
   Lean 4 and Mathlib; the Palomar registry template.

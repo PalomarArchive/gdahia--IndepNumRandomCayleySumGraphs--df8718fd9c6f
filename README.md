@@ -32,10 +32,9 @@ prime and $(\log n)^{-1/80} \le p \le 1/2$, then
 $$\mathbb{P}\Big((2 - \varepsilon) \log_{1/(1-p)} n \le \alpha(\Gamma_{A_p}) \le
 (2 + \varepsilon) \log_{1/(1-p)} n\Big) \ge 1 - \eta,$$
 
-where $A_p$ is the $p$-random subset of $\mathbb{Z}/n\mathbb{Z}$, which contains each element
-independently with probability $p$ (`setBer(Set.univ, p)`), $\Gamma_A$ is the Cayley sum graph
-of $A$, which joins distinct $x$ and $y$ when $x + y \in A$ (`cayleySumGraph' A`), and
-$\alpha$ is the independence number.
+where $A_p$ is a $p$-random subset of $\mathbb{Z}/n\mathbb{Z}$, which contains each element
+independently with probability $p$, $\Gamma_A$ is the Cayley sum graph of $A$, which joins
+distinct $x$ and $y$ when $x + y \in A$, and $\alpha$ is the independence number.
 
 **Theorem 2**
 (`IndepNumRandomCayleySumGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'`,
@@ -54,13 +53,8 @@ prime, then some $A \subseteq \mathbb{Z}/n\mathbb{Z}$ satisfies
 $$\omega(\Gamma_A) \le (2 + \varepsilon) \log_2 n \quad\text{and}\quad
 \alpha(\Gamma_A) \le (2 + \varepsilon) \log_2 n.$$
 
-Theorem 1.1 of the paper assumes only $p \ge (\log n)^{-1/80}$. Some upper bound on $p$ is
-needed: at $p = 1$ the graph is complete, so $\alpha = 1$, while $\log_{1/(1-p)} n = 0$. Green
-and Morris state Theorem 2 for the clique number.
-
 [Solution.lean](IndepNumRandomCayleySumGraphsPalomar/Solution.lean) proves the statements of
-[Challenge.lean](IndepNumRandomCayleySumGraphsPalomar/Challenge.lean) by the library theorems
-of the same names without the prime.
+[Challenge.lean](IndepNumRandomCayleySumGraphsPalomar/Challenge.lean).
 
 ## Files
 
@@ -114,9 +108,8 @@ and the use of AI coding agents.
 `Challenge.lean` imports only the Mathlib modules `Mathlib.Analysis.SpecialFunctions.Log.Base`,
 `Mathlib.Combinatorics.SimpleGraph.Clique` and `Mathlib.Probability.Distributions.SetBernoulli`.
 It defines the Cayley sum graph `cayleySumGraph' A := SimpleGraph.fromRel fun x y ↦ x + y ∈ A` and
-the bounds `n₀'`, `GreenMorris.n₀'` and `Ramsey.n₀'` on `n`, which `Solution.lean` repeats and
-which agree with the library's `cayleySumGraph`, `n₀`, `GreenMorris.n₀` and `Ramsey.n₀` by
-definition. It states Theorems 1 to 3 as `le_setBernoulli_real_indepNum_mem_Icc'`,
+the bound `n₀'` on `n` of the three theorems. It states Theorems 1 to 3 as
+`le_setBernoulli_real_indepNum_mem_Icc'`,
 `le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'` and
 `exists_cliqueNum_le_and_indepNum_le'` with `sorry`. [comparator.json](comparator.json) names these
 theorems, `IndepNumRandomCayleySumGraphsPalomar.Challenge` and
