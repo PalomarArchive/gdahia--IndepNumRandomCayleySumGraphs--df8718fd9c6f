@@ -130,7 +130,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Eight instructions in turn. The first asked the agent to prepare the repository as a
+        Nine instructions in turn. The first asked the agent to prepare the repository as a
         Palomar submission, to import the formalizations of Chang's theorem, Freiman's lemma and
         Green's paper as dependencies, and to formalize Appendix B; during that work Gabriel Dahia
         suggested replacing the isoperimetric inequality of Wang and Wang by a simpler argument
@@ -169,7 +169,11 @@ automation:
         the project to the latest stable Lean with the published CountingSetsWithSmallSumset;
         Gabriel Dahia chose v4.37.0, the latest release of Tau Ceti, over Lean v4.37.1, and
         updated ChangFreimanRuzsa and CountingSetsWithSmallSumset to v4.37.0 meanwhile. The
-        eighth asked for a single bound n₀ on n in the three statements, even if it is looser.
+        eighth asked for a single bound n₀ on n in the three statements, even if it is looser, and
+        the ninth for new names of these statements, which say that they are about the independence
+        number of random Cayley sum graphs with high probability; Gabriel Dahia then asked for
+        names that say that the values are determined up to lower order terms, and chose those the
+        agent proposed.
   spend_usd: "not tracked"
   notes: >-
     Claude Code, directed by Gabriel Dahia, wrote the library, Challenge.lean, Solution.lean, the
@@ -216,10 +220,12 @@ automation:
     Lean, Mathlib and Tau Ceti v4.37.0. For the new release of ChangFreimanRuzsa, whose
     progressions have numbered steps and whose form of Chang's theorem has a smaller bound, it
     rewrote the count of proper progressions, padding a progression with steps of bound 0, and
-    kept changBound as an upper bound on the new bound. Finally, it replaced the three bounds on n
-    by the single definition n₀, with the constant 4 of the theorem of Green and Morris in place of
-    2 in Theorem 1.1 and of 3 in the Ramsey corollary, in the library, Challenge.lean and
-    Solution.lean. Every proof is checked by Lean.
+    kept changBound as an upper bound on the new bound. After that, it replaced the three bounds on
+    n by the single definition n₀, with the constant 4 of the theorem of Green and Morris in place
+    of 2 in Theorem 1.1 and of 3 in the Ramsey corollary, in the library, Challenge.lean and
+    Solution.lean. Finally, it renamed the three statements in the same files, with asymptotic and
+    whp, for "with high probability", in the names of Theorem 1.1 and of the theorem of Green and
+    Morris, and cayleySumGraph in the name of the Ramsey corollary. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -247,19 +253,19 @@ alignment:
   namespace: "IndepNumRandomCayleySumGraphs"
   statements:
     - source: "Theorem 1.1"
-      lean: "IndepNumRandomCayleySumGraphs.le_setBernoulli_real_indepNum_mem_Icc'"
+      lean: "IndepNumRandomCayleySumGraphs.indepNum_randomCayleySumGraph_asymptotic_whp'"
       module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
       note: >-
         For (log n)^(-1/80) ≤ p ≤ 1/2 and primes
         n ≥ n₀' ε η = exp(4 exp(exp(10^4/min(ε, 1)))/min(η, 1)).
     - source: "Green and Morris, clique number of random Cayley sum graphs"
-      lean: "IndepNumRandomCayleySumGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'"
+      lean: "IndepNumRandomCayleySumGraphs.clique_and_indepNum_randomCayleySumGraph_asymptotic_whp'"
       module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
       note: "Both numbers in [(2 - ε) log_2 n, (2 + ε) log_2 n] for primes n ≥ n₀' ε η."
     - source: "Green and Morris, Ramsey corollary"
-      lean: "IndepNumRandomCayleySumGraphs.exists_cliqueNum_le_and_indepNum_le'"
+      lean: "IndepNumRandomCayleySumGraphs.exists_cayleySumGraph_clique_and_indepNum_le'"
       module: "IndepNumRandomCayleySumGraphsPalomar.Challenge"
       status: "proved"
       note: "Some A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n, for primes n ≥ n₀' ε 1."

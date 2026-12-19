@@ -39,7 +39,7 @@ noncomputable def n₀' (ε η : ℝ) : ℝ :=
 `log n ^ (-1 / 80) ≤ p ≤ 1 / 2`. Then the Cayley sum graph of a `p`-random subset of `ZMod n` has
 independence number between `(2 - ε) * logb (1 / (1 - p)) n` and `(2 + ε) * logb (1 / (1 - p)) n`
 with probability at least `1 - η`. -/
-theorem le_setBernoulli_real_indepNum_mem_Icc' {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) {n : ℕ}
+theorem indepNum_randomCayleySumGraph_asymptotic_whp' {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) {n : ℕ}
     (hnprime : n.Prime) (hn : n₀' ε η ≤ n) (p : I) (hp : log n ^ (-(1 / 80) : ℝ) ≤ p)
     (hp2 : (p : ℝ) ≤ 1 / 2) :
     1 - η ≤ setBer((Set.univ : Set (ZMod n)), p).real
@@ -51,8 +51,8 @@ theorem le_setBernoulli_real_indepNum_mem_Icc' {ε η : ℝ} (hε : 0 < ε) (hη
 and let `n` be a prime with `n₀' ε η ≤ n`. Then the Cayley sum graph of a uniformly random subset of
 `ZMod n` has clique number and independence number between `(2 - ε) * logb 2 n` and
 `(2 + ε) * logb 2 n` with probability at least `1 - η`. -/
-theorem le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc' {ε η : ℝ} (hε : 0 < ε)
-    (hη : 0 < η) {n : ℕ} (hnprime : n.Prime) (hn : n₀' ε η ≤ n) :
+theorem clique_and_indepNum_randomCayleySumGraph_asymptotic_whp' {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η)
+    {n : ℕ} (hnprime : n.Prime) (hn : n₀' ε η ≤ n) :
     1 - η ≤ setBer((Set.univ : Set (ZMod n)), (⟨1 / 2, by norm_num, by norm_num⟩ : I)).real
       {A | ((cayleySumGraph' A).cliqueNum : ℝ) ∈
           Set.Icc ((2 - ε) * logb 2 n) ((2 + ε) * logb 2 n) ∧
@@ -63,8 +63,8 @@ theorem le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc' {ε η : �
 /-- **The Ramsey corollary of Green and Morris**, the sharp form of Green's Ramsey bound. Let
 `0 < ε` and let `n` be a prime with `n₀' ε 1 ≤ n`. Then some Cayley sum graph on `ZMod n` has clique
 number and independence number at most `(2 + ε) * logb 2 n`. -/
-theorem exists_cliqueNum_le_and_indepNum_le' {ε : ℝ} (hε : 0 < ε) {n : ℕ} (hnprime : n.Prime)
-    (hn : n₀' ε 1 ≤ n) :
+theorem exists_cayleySumGraph_clique_and_indepNum_le' {ε : ℝ} (hε : 0 < ε) {n : ℕ}
+    (hnprime : n.Prime) (hn : n₀' ε 1 ≤ n) :
     ∃ A : Set (ZMod n), (cayleySumGraph' A).cliqueNum ≤ (2 + ε) * logb 2 n ∧
       (cayleySumGraph' A).indepNum ≤ (2 + ε) * logb 2 n :=
   sorry

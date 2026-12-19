@@ -2,9 +2,9 @@
   "challenge_module": "IndepNumRandomCayleySumGraphsPalomar.Challenge",
   "solution_module": "IndepNumRandomCayleySumGraphsPalomar.Solution",
   "theorem_names": [
-    "IndepNumRandomCayleySumGraphs.le_setBernoulli_real_indepNum_mem_Icc'",
-    "IndepNumRandomCayleySumGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'",
-    "IndepNumRandomCayleySumGraphs.exists_cliqueNum_le_and_indepNum_le'"
+    "IndepNumRandomCayleySumGraphs.indepNum_randomCayleySumGraph_asymptotic_whp'",
+    "IndepNumRandomCayleySumGraphs.clique_and_indepNum_randomCayleySumGraph_asymptotic_whp'",
+    "IndepNumRandomCayleySumGraphs.exists_cayleySumGraph_clique_and_indepNum_le'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

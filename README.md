@@ -25,7 +25,7 @@ for the probability that a random set misses a finite set.
 
 ## Results
 
-**Theorem 1** (`IndepNumRandomCayleySumGraphs.le_setBernoulli_real_indepNum_mem_Icc'`,
+**Theorem 1** (`IndepNumRandomCayleySumGraphs.indepNum_randomCayleySumGraph_asymptotic_whp'`,
 Theorem 1.1 of the paper). Let $\varepsilon, \eta > 0$. If $n$ is a sufficiently large
 prime and $(\log n)^{-1/80} \le p \le 1/2$, then
 
@@ -37,7 +37,7 @@ independently with probability $p$, $\Gamma_A$ is the Cayley sum graph of $A$, w
 distinct $x$ and $y$ when $x + y \in A$, and $\alpha$ is the independence number.
 
 **Theorem 2**
-(`IndepNumRandomCayleySumGraphs.le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'`,
+(`IndepNumRandomCayleySumGraphs.clique_and_indepNum_randomCayleySumGraph_asymptotic_whp'`,
 the theorem of Green and Morris). Let $\varepsilon, \eta > 0$. If $n$ is a sufficiently large
 prime, then
 
@@ -46,7 +46,7 @@ $$\mathbb{P}\Big(\omega(\Gamma_{A_{1/2}}),\ \alpha(\Gamma_{A_{1/2}}) \in
 
 where $\omega$ is the clique number.
 
-**Theorem 3** (`IndepNumRandomCayleySumGraphs.exists_cliqueNum_le_and_indepNum_le'`, the
+**Theorem 3** (`IndepNumRandomCayleySumGraphs.exists_cayleySumGraph_clique_and_indepNum_le'`, the
 Ramsey corollary of Green and Morris). Let $\varepsilon > 0$. If $n$ is a sufficiently large
 prime, then some $A \subseteq \mathbb{Z}/n\mathbb{Z}$ satisfies
 
@@ -109,12 +109,12 @@ and the use of AI coding agents.
 `Mathlib.Combinatorics.SimpleGraph.Clique` and `Mathlib.Probability.Distributions.SetBernoulli`.
 It defines the Cayley sum graph `cayleySumGraph' A := SimpleGraph.fromRel fun x y ↦ x + y ∈ A` and
 the bound `n₀'` on `n` of the three theorems. It states Theorems 1 to 3 as
-`le_setBernoulli_real_indepNum_mem_Icc'`,
-`le_setBernoulli_real_cliqueNum_mem_Icc_and_indepNum_mem_Icc'` and
-`exists_cliqueNum_le_and_indepNum_le'` with `sorry`. [comparator.json](comparator.json) names these
-theorems, `IndepNumRandomCayleySumGraphsPalomar.Challenge` and
-`IndepNumRandomCayleySumGraphsPalomar.Solution` as the modules to compare, no definitions,
-and `propext`, `Classical.choice` and `Quot.sound` as the permitted axioms.
+`indepNum_randomCayleySumGraph_asymptotic_whp'`,
+`clique_and_indepNum_randomCayleySumGraph_asymptotic_whp'` and
+`exists_cayleySumGraph_clique_and_indepNum_le'` with `sorry`. [comparator.json](comparator.json)
+names these theorems, `IndepNumRandomCayleySumGraphsPalomar.Challenge` and
+`IndepNumRandomCayleySumGraphsPalomar.Solution` as the modules to compare, no definitions, and
+`propext`, `Classical.choice` and `Quot.sound` as the permitted axioms.
 
 ## Build
 
