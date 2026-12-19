@@ -13,8 +13,8 @@ corollary.
 The proof of the upper bound uses the deterministic fingerprint argument of Rajko Nenadov,
 [*A remark on the independence number of sparse random Cayley sum
 graphs*](https://arxiv.org/abs/2503.02100v1), in place of the supersaturation argument of the
-paper, with a sharp weak form of Freiman's lemma via few translates from an unpublished note
-written by ChatGPT 5.5. It builds on four Lake dependencies:
+paper, with a sharp weak form of Freiman's lemma via few translates, proved by an argument by
+ChatGPT 5.5. It builds on four Lake dependencies:
 [CountingSetsWithSmallSumset](https://github.com/gdahia/CountingSetsWithSmallSumset) for
 restricted sumsets, Cayley sum graphs and Green's count of sets with small restricted sumset,
 [ChangFreimanRuzsa](https://github.com/gdahia/ChangFreimanRuzsa) for Chang's theorem in

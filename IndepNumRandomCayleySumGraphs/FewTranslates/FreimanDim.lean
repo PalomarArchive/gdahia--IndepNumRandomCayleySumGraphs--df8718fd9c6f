@@ -23,7 +23,7 @@ Freiman model of `X` in `Fin r → ℝ`.
 
 If `d ≤ freimanDim X`, then some `T ⊆ X` with at most `d + 1` elements satisfies
 `(d + 1) * #X ≤ 2 * #(X + T)`, by choosing `d + 1` of the `r + 1` translates with Nenadov's
-Proposition 3.3.
+Proposition 3.6.
 
 ## Main statements
 

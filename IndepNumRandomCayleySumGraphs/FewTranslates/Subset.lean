@@ -14,7 +14,7 @@ import Mathlib.Tactic.Linarith.Frontend
 # A subset of the translates with a proportional sumset
 
 Let `X` and `T` be finite sets in an additive monoid. For every `t ≤ #T` some `T' ⊆ T` with `t`
-elements satisfies `t * #(X + T) ≤ #T * #(X + T')`. This is Proposition 3.3 of Nenadov, *A remark on
+elements satisfies `t * #(X + T) ≤ #T * #(X + T')`. This is Proposition 3.6 of Nenadov, *A remark on
 the independence number of sparse random Cayley sum graphs*. The proof removes the elements of `T`
 one at a time: some `a ∈ T` covers at most `#(X + T) / #T` points of `X + T` that no other translate
 covers.
@@ -63,7 +63,7 @@ private lemma exists_mem_sub_one_mul_card_add_le (X : Finset G) {T : Finset G} (
   rw [Nat.sub_one_mul, Nat.mul_add]
   grind
 
-/-- **Nenadov's Proposition 3.3**. If `t ≤ #T`, then some `T' ⊆ T` with `t` elements satisfies
+/-- **Nenadov's Proposition 3.6**. If `t ≤ #T`, then some `T' ⊆ T` with `t` elements satisfies
 `t * #(X + T) ≤ #T * #(X + T')`. -/
 lemma exists_subset_card_eq_and_mul_card_add_le (X : Finset G) {T : Finset G} {t : ℕ}
     (ht : t ≤ #T) : ∃ T' ⊆ T, #T' = t ∧ t * #(X + T) ≤ #T * #(X + T') := by

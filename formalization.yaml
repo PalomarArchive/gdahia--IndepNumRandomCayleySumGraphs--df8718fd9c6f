@@ -7,12 +7,11 @@ project:
     Lean 4 formalization of the main result of the paper On the independence number of sparser
     random Cayley graphs by Campos, Dahia and Marciano: for a prime n and
     (log n)^(-1/80) ≤ p ≤ 1/2, the Cayley sum graph of a p-random subset of Z/nZ has
-    independence number (2 + o(1)) log_(1/(1 - p)) n with high probability, uniformly in p and
-    with an explicit bound on how large n must be. For p = 1/2 this gives the theorem of Green
-    and Morris: the Cayley sum graph of a uniformly random subset of Z/nZ has clique number and
-    independence number (2 + o(1)) log_2 n with high probability, so for large primes n some
-    Cayley sum graph on Z/nZ has clique number and independence number at most
-    (2 + o(1)) log_2 n.
+    independence number (2 + o(1)) log_(1/(1 - p)) n with high probability. For p = 1/2 this
+    gives the theorem of Green and Morris: the Cayley sum graph of a uniformly random subset of
+    Z/nZ has clique number and independence number (2 + o(1)) log_2 n with high probability, so
+    for large primes n some Cayley sum graph on Z/nZ has clique number and independence number
+    at most (2 + o(1)) log_2 n.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -35,21 +34,11 @@ sources:
     relationship: "formalizes"
     note: >-
       The version used is version 3 of the arXiv preprint, and the statements are numbered as in
-      it. The formalization proves Theorem 1.1, the main result. The proof of the upper bound
-      replaces the supersaturation argument of the paper by the two sources below.
+      it. The formalization proves Theorem 1.1, the main result. The proof combines arguments of
+      the paper with arguments from other places, which fidelity.divergences lists. Gabriel Dahia,
+      the author of this formalization, is one of the authors of the paper.
     license: "unknown"
-    author_endorsement: "not-contacted"
-  - title: "A sharp weak Freiman lemma via few translates"
-    authors:
-      - "ChatGPT 5.5"
-    type: "other"
-    relationship: "formalizes"
-    note: >-
-      An unpublished LaTeX note written by ChatGPT 5.5. The proof of the upper bound uses its
-      main theorem, formalized in FewTranslates/, in place of Freiman's lemma via few translates
-      of the main source.
-    license: "unknown"
-    author_endorsement: "n/a"
+    author_endorsement: "participated"
   - title: "A remark on the independence number of sparse random Cayley sum graphs"
     authors:
       - "Rajko Nenadov"
@@ -122,9 +111,9 @@ automation:
       models: ["Claude Opus 5.5", "Claude Sonnet 5.5", "Claude Fable 5.2"]
       framework: "Claude Code"
       tool_setup: >-
-        Lean 4, Mathlib, a shell, the arXiv source of the paper, the LaTeX note on the sharp weak
-        Freiman lemma via few translates and the LaTeX source of Nenadov's note. The main agent
-        wrote the statements and ran subagents in parallel on separate files.
+        Lean 4, Mathlib, a shell, the arXiv source of the paper, an argument by ChatGPT 5.5 for the
+        sharp weak Freiman lemma via few translates and the LaTeX source of Nenadov's note. The
+        main agent wrote the statements and ran subagents in parallel on separate files.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -136,8 +125,9 @@ automation:
         suggested replacing the isoperimetric inequality of Wang and Wang by a simpler argument
         and chose a direct count. The second asked the agent to formalize the main result with
         the public repositories for Chang's theorem and Green's results, the sharp weak Freiman
-        lemma via few translates of the LaTeX note, the stronger form of Proposition 8.6 and
-        Nenadov's fingerprint argument, and to deduce the sharp Ramsey bound of Green and Morris;
+        lemma via few translates by an argument of ChatGPT 5.5, the stronger form of Proposition
+        8.6 and Nenadov's fingerprint argument, and to deduce the sharp Ramsey bound of Green and
+        Morris;
         Gabriel Dahia then asked to use Lake's artifact cache, to restrict Theorem 1.1 to
         p ≤ 1/2 and to replace the asymptotic statements by explicit bounds on n. The third asked
         the agent to make the project adhere to the maintainer's Lean project and Palomar
@@ -229,25 +219,117 @@ automation:
 
 fidelity:
   divergences: >-
-    Theorem 1.1. The paper assumes p ≥ (log n)^(-1/80) and asserts the conclusion for n large
-    enough. The Lean statement also assumes p ≤ 1/2, the assumption of the paper's lower bound,
-    Theorem 9.1. Some upper bound on p is needed: for p = 1 the Cayley sum graph is complete, so
-    its independence number is 1, while log_(1/(1 - p)) n = 0. The term o(1), "with high
-    probability" and "n large" are made explicit: with ε' = min(ε, 1), η' = min(η, 1) and
-    E = exp(exp(10^4/ε')), for every prime n ≥ n₀ ε η = exp(4E/η') and every p with
-    (log n)^(-1/80) ≤ p ≤ 1/2, the independence number lies in
-    [(2 - ε) log_(1/(1 - p)) n, (2 + ε) log_(1/(1 - p)) n] with probability at least 1 - η.
+    The formalization proves the main result of the paper, but not by the proof of the paper alone.
+    It combines arguments from several places: the paper, for the overall strategy, the robust
+    Freiman dimension, the union bounds and the lower bound; Nenadov's note, for the fingerprints;
+    an argument by ChatGPT 5.5, for a simpler and stronger form of Freiman's lemma via few
+    translates; Chang's theorem; Green's count of sets with small sumset; the count of sets with
+    large sumset of Green and Morris; and a direct counting argument in place of the isoperimetric
+    inequality of Wang and Wang. Unless another source is named, the numbers below are those of the
+    paper.
 
-    Green and Morris. They state the theorem for the clique number, asymptotically. The Lean
-    statement bounds the clique number and the independence number at once, between
-    (2 - ε) log_2 n and (2 + ε) log_2 n with probability at least 1 - η, for every prime
-    n ≥ n₀ ε η. The Ramsey corollary asserts, for every prime n ≥ n₀ ε 1 = exp(4E), the existence
-    of A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n.
+    Statement of Theorem 1.1. The paper assumes p ≥ (log n)^(-1/80) and asserts the conclusion with
+    high probability as n → ∞. The Lean statement also assumes p ≤ 1/2, the assumption of the
+    paper's lower bound, Theorem 9.1. Some upper bound on p is needed: for p = 1 the Cayley sum
+    graph is complete, so its independence number is 1, while log_(1/(1 - p)) n = 0. The term o(1)
+    and "with high probability" are stated with ε and η: for all ε, η > 0, every prime n above an
+    explicit bound n₀ ε η and every p in the range, the independence number lies in
+    [(2 - ε) log_(1/(1 - p)) n, (2 + ε) log_(1/(1 - p)) n] with probability at least 1 - η. The
+    bound on n does not depend on p, so the statement is uniform in p, and it is not optimized. The
+    intermediate results that the paper states for large n or k also have explicit thresholds.
+
+    Statements of Green and Morris. They state the theorem for the clique number, asymptotically.
+    The Lean statement bounds the clique number and the independence number at once, with ε, η and
+    the bound n₀ ε η as above. The Ramsey corollary asserts, for every prime n ≥ n₀ ε 1, the
+    existence of A ⊆ Z/nZ with both numbers at most (2 + ε) log_2 n. The proof is not that of Green
+    and Morris, who treat sets of bounded doubling with an arithmetic regularity lemma. Both results
+    are deduced from the bounds for Theorem 1.1 at p = 1/2, since the complement of a uniformly
+    random set is uniformly random and the complement of a Cayley sum graph is the Cayley sum graph
+    of the complement. The regularity argument is not formalized.
+
+    Upper bound, division into ranges. As in the paper, the k-sets X are divided into three ranges,
+    and a union bound is used in each. The paper divides them by the doubling |X + X|/|X|, and the
+    library by the size of the restricted sumset of X, which differs from |X + X| by at most |X|.
+
+    Small sumsets, Freiman's lemma via few translates. Theorem 1.3 finds, in a set X of rank at
+    least r, a set T of at most 4(r + 1)/γ translates with |X + T| ≥ (1 - 5γ)(r + 1)|X|/2, for
+    γ > r^(-1/3). Its proof, in Sections 3 to 6, is the most technical part of the paper. The
+    library replaces it by a simpler argument by ChatGPT 5.5, which gives a stronger bound: if X has
+    Freiman dimension r ≥ 1, then at most r + 1 translates suffice for |X + T| ≥ (r + 2)|X|/2, with
+    no loss γ and no lower bound on r or |X|. The vertices of a simplex, with T = X, attain this
+    bound. The argument takes for T the vertices of a simplex of maximum volume with vertices in X,
+    and counts the points of X + T with weights given by barycentric coordinates. Since it covers
+    every dimension, the theorem of Jing and Mudgal, Theorem 1.4, which both the paper and Nenadov
+    use for bounded dimension, is not needed. Sections 3 to 6 are not formalized.
+
+    Small sumsets, fingerprints. The paper deduces its fingerprint theorem, Theorem 2.1, from a
+    supersaturation result, Theorem 2.2, by taking a random subset of X. The library uses instead
+    the deterministic argument of Nenadov's Lemma 3.1: it first removes disjoint sets of few
+    translates from X one after the other, and then adds elements of X greedily. Theorems 2.1 and
+    2.2 are not formalized. The library differs from Nenadov's note as well. Its few translates come
+    from the argument by ChatGPT 5.5, in place of Nenadov's Corollary 3.5, which combines Theorem
+    1.3 with the theorem of Jing and Mudgal. Its robust Freiman dimension is that of the paper, with
+    Proposition 8.3, and not Nenadov's variant, which allows the dimension to drop by a constant
+    factor. The number of sets of translates is a parameter of the lemma. When the Freiman dimension
+    is larger than needed, the number of translates is reduced with Nenadov's Proposition 3.6, as in
+    the note. Nenadov's main theorem, which extends the range to p ≥ (log n)^(-1/3 + o(1)), is not
+    formalized: the range here is that of the paper.
+
+    Small sumsets, Freiman's theorem. The paper puts a set with small doubling in a progression of
+    dimension at most its Freiman dimension by Corollary 8.4, proved in Appendix A from results of
+    Cwalina and Schoen and the discrete John theorem of Tao and Vu. Nenadov proves his Lemma 4.1
+    from results of Sanders, of Cwalina and Schoen and of van Hintum and Keevash. The library uses
+    neither proof. It applies Chang's theorem in Z/nZ from ChangFreimanRuzsa, which also has a
+    better dependence on the doubling than Corollary 8.4 and gives a proper progression. The union
+    bound therefore runs over proper progressions only. It uses a cruder bound on their size, which
+    is still small enough for the range of p of the paper.
+
+    Intermediate sumsets. As in the paper, the count of sets is that of Green. The library takes
+    Lemmas 21 and 22 and Proposition 23 of Green's paper from CountingSetsWithSmallSumset, and
+    states Proposition 8.5 only for restricted sumsets of size at most a small multiple of k^2, with
+    the bound on the exponent r already inserted. The exponent of n is larger by one than in the
+    paper, which does not affect the union bound.
+
+    Large sumsets, count. Proposition 8.6 and its proof in Appendix B follow Proposition 5.1 of
+    Green and Morris, and so does the library. The paper has the exponent (2 + δ + o(1))m/k, for
+    small δ. The library has (2 + ε)m/k for all δ, ε > 0 and k large in terms of δ, ε and η, and the
+    same holds for Lemma B.2. This is stronger, as the exponent no longer depends on the constant δ
+    in the lower bound m ≥ δk^2/10. The proof of Lemma B.2 in the paper bounds |X + X| by m, the
+    size of the restricted sumset, and the library by m + k.
+
+    Large sumsets, isoperimetric inequality. The paper, like Green and Morris, cites the
+    isoperimetric inequality of Wang and Wang in Z^d for Proposition B.6, the bound
+    |S + {e_1, ..., e_d}| ≥ (1/2 - γ)d|S| for |S| ≤ Cd and d large in terms of γ and C. The library
+    proves Proposition B.6 directly, by a simpler counting argument. It double counts the pairs of a
+    point of S + {e_1, ..., e_d} and a coordinate i such that subtracting e_i gives a point of S.
+    The points with many such coordinates contribute little because S is small, and the others are
+    controlled by the number of pairs of points of S that differ by some e_i - e_j, which is bounded
+    with the Cauchy-Schwarz inequality. The inequality of Wang and Wang itself is not formalized.
+
+    Large sumsets, partition and dissociated sets. Lemma B.4, after Lemma 5.4 of Green and Morris,
+    partitions a graph into parts of small diameter outside a small exceptional set. The library
+    states that each part lies within a bounded distance of a common center, which is all that the
+    proof uses. Its graph on X joins a and b when a + D and b + D meet, that is, when a - b is a
+    difference of two elements of D, while the graph of the paper also allows sums of two elements.
+    In place of the Freiman isomorphism of Observation B.5, the library proves only the inequality
+    between sizes of sumsets that the proof needs.
+
+    Lower bound. The proof is the second moment argument of Section 9, stated for finite abelian
+    groups before it is applied to Z/nZ. Theorem 9.1 allows 1/2 ≥ p ≥ n^(-o(1)), and the library
+    only p ≥ 1/log n, which suffices for Theorem 1.1. Lemma 9.2 is proved with at least half of the
+    k-sets in place of a proportion 1 - o(1). In Lemmas 9.3 and 9.4 the paper takes a smallest
+    maximal independent set of the Cayley sum graph of the restricted sumset of X on Y, and the
+    library a smallest dominating set. A maximal independent set is dominating, and the proof uses
+    only that property.
 
 review:
-  status: "unchecked"
-  reviewers: []
-  notes: "Unreviewed"
+  status: "self-assessed"
+  reviewers:
+    - "Gabriel Dahia"
+  notes: >-
+    Gabriel Dahia, the author of this formalization and one of the authors of the paper, oversaw the
+    formalization and reviewed the main statements, but did not read the full formalized project.
+    There has been no independent review.
 
 alignment:
   namespace: "IndepNumRandomCayleySumGraphs"
