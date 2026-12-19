@@ -9,8 +9,9 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
-# Source of the restricted sumset, of Cayley sum graphs and of Green's counts of sets with small
-# restricted sumset in `ZMod N`.
+# Source of the restricted sumset, of Cayley sum graphs, of Green's counts of sets with small
+# restricted sumset in `ZMod N` and of the probability that a random set contains none of a family
+# of disjoint finite sets.
 [[require]]
 name = "CountingSetsWithSmallSumset"
 git = "https://github.com/gdahia/CountingSetsWithSmallSumset"
@@ -28,8 +29,7 @@ name = "SumOfSetsInSeveralDimensions"
 git = "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
 rev = "24fcd0e57388a656c971fb54d47881123bc35128"
 
-# Source of the probability that a random set misses a finite set and of a bound on the number of
-# distinct pairs of a finite set.
+# Source of a bound on the number of distinct pairs of a finite set.
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti.git"

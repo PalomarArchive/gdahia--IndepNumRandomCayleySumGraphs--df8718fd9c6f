@@ -78,7 +78,8 @@ related_formalizations:
     note: >-
       A Lake dependency, the formalization of Green, Counting sets with small sumset, and the
       clique number of random Cayley graphs. The library uses its restricted sumsets, Cayley sum
-      graphs, unfolding of subsets of Z/nZ and count of sets with small restricted sumset.
+      graphs, unfolding of subsets of Z/nZ, count of sets with small restricted sumset and
+      probability that a p-random set contains none of a family of disjoint finite sets.
   - id: "https://github.com/gdahia/ChangFreimanRuzsa"
     relationship: "builds-on"
     note: >-
@@ -92,8 +93,8 @@ related_formalizations:
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
     note: >-
-      A Lake dependency, which ChangFreimanRuzsa also requires. The library uses its probability
-      (1 - p)^#F that a p-random set misses a finite set F and its bound #s.offDiag ≤ #s^2.
+      A Lake dependency, which ChangFreimanRuzsa also requires. The library uses its bound
+      #s.offDiag ≤ #s^2.
 
 status:
   scope: >-

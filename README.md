@@ -16,12 +16,13 @@ graphs*](https://arxiv.org/abs/2503.02100v1), in place of the supersaturation ar
 paper, with a sharp weak form of Freiman's lemma via few translates, proved by an argument by
 ChatGPT 5.5. It builds on four Lake dependencies:
 [CountingSetsWithSmallSumset](https://github.com/gdahia/CountingSetsWithSmallSumset) for
-restricted sumsets, Cayley sum graphs and Green's count of sets with small restricted sumset,
+restricted sumsets, Cayley sum graphs, Green's count of sets with small restricted sumset and
+the probability that a random set contains none of a family of disjoint sets,
 [ChangFreimanRuzsa](https://github.com/gdahia/ChangFreimanRuzsa) for Chang's theorem in
 $\mathbb{Z}/n\mathbb{Z}$, and
 [SumOfSetsInSeveralDimensions](https://github.com/gdahia/SumOfSetsInSeveralDimensions) for
 Freiman dimension and Freiman models, and [Tau Ceti](https://github.com/TauCetiProject/TauCeti)
-for the probability that a random set misses a finite set.
+for a bound on the number of distinct pairs of a finite set.
 
 ## Results
 

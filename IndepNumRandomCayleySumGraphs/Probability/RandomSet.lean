@@ -6,7 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Probability.Distributions.SetBernoulli
-import TauCeti.Probability.Distributions.SetBernoulli
+import CountingSetsWithSmallSumset.Probability.Distributions.SetBernoulli
 
 /-!
 # Random subsets of a finite set
@@ -21,6 +21,7 @@ an event is a finite sum of weights. It misses a finite set `T` with probability
 
 ## Main statements
 
+* `setBernoulli_real_disjoint`: the random set misses `T` with probability `(1 - p) ^ #T`.
 * `setBernoulli_real_eq_sum_setWeight`: probabilities as sums of weights.
 * `sum_setWeight_disjoint`: the random set misses `T` with probability `(1 - p) ^ #T`.
 * `setBernoulli_real_exists_disjoint_le`: the union bound for the events that the random set misses
@@ -37,6 +38,14 @@ section General
 
 variable {α : Type*}
 
+/-- The random set misses a finite set `T` with probability `(1 - p) ^ #T`. -/
+lemma setBernoulli_real_disjoint (p : I) (T : Finset α) :
+    setBer((Set.univ : Set α), p).real {A | Disjoint (T : Set α) A} = (1 - p : ℝ) ^ #T := by
+  have h := setBernoulli_real_setOf_forall_not_subset (u := Set.univ) (p := p)
+    (t := fun x : T ↦ {x.val})
+    (fun _ _ hxy ↦ disjoint_singleton.2 (Subtype.val_injective.ne hxy)) (by simp)
+  simpa [Set.disjoint_left] using h
+
 /-- The random set misses a member of `𝒯` with probability at most `∑ T ∈ 𝒯, (1 - p) ^ #T`. -/
 lemma setBernoulli_real_exists_disjoint_le (p : I) (𝒯 : Finset (Finset α)) :
     setBer((Set.univ : Set α), p).real {A | ∃ T ∈ 𝒯, Disjoint (T : Set α) A} ≤
@@ -44,7 +53,7 @@ lemma setBernoulli_real_exists_disjoint_le (p : I) (𝒯 : Finset (Finset α)) :
   rw [(by simp [Set.ext_iff] : {A | ∃ T ∈ 𝒯, Disjoint (T : Set α) A} =
     ⋃ T ∈ 𝒯, {A | Disjoint (T : Set α) A})]
   grw [measureReal_biUnion_finset_le]
-  simp [setBernoulli_real_setOf_disjoint _ (Set.subset_univ _)]
+  simp [setBernoulli_real_disjoint]
 
 end General
 
